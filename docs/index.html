@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StillTrue — Check your AI coding instructions</title>
+  <meta name="description" content="Catch stale paths, scripts and version pins in AI coding instructions. Edit a sample project and check it right in your browser.">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="checks.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="playground.js"></script>
+</head>
+<body>
+  <nav aria-label="Main">
+    <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">StillTrue</a>
+    <a class="readme" href="https://github.com/leonsh10/stilltrue#readme">Docs <span data-icon="arrow"></span></a>
+    <a class="github" href="https://github.com/leonsh10/stilltrue"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5A11.7 11.7 0 0 0 8.3 23.3c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.4 3.5 1.1.1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.2 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0C17.4 4.6 18.4 5 18.4 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .5Z"/></svg> GitHub</a>
+  </nav>
+  <main>
+    <header>
+      <h1>Are your AI instructions <em>still true?</em></h1>
+      <p>Catch outdated paths, scripts and versions before your coding agent follows them.</p>
+    </header>
+    <section aria-label="Interactive demo">
+      <div class="controls">
+        <label><span data-icon="box"></span><select id="sample" aria-label="Example project"></select><span data-icon="down"></span></label>
+        <button id="reset"><span data-icon="reset"></span> Reset<span class="wide"> example</span></button>
+      </div>
+      <div class="workspace">
+        <div class="editor">
+          <div class="toolbar">
+            <button id="edit" aria-pressed="true"><span data-icon="file"></span><span id="filename">AGENTS.md</span></button>
+            <button id="repo" aria-pressed="false"><span data-icon="folder"></span>Repository</button>
+          </div>
+          <div class="screen" id="screen">
+            <div id="lines" aria-hidden="true"></div>
+            <pre id="paint" aria-hidden="true"></pre>
+            <textarea id="input" aria-label="Edit instructions" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" maxlength="16000"></textarea>
+          </div>
+          <pre id="tree" hidden tabindex="0" aria-label="Repository evidence"></pre>
+          <div class="foot"><span data-icon="pencil"></span><span id="hint">Edit any line to recheck</span><span id="length"></span></div>
+        </div>
+        <div class="report">
+          <div class="reportHead"><h2>Scan results</h2><span class="live">Live</span></div>
+          <div class="stats" id="stats" aria-live="polite" aria-atomic="true"></div>
+          <div class="findings" id="results"></div>
+          <button id="passed" aria-expanded="false" aria-controls="passes"><span data-icon="down"></span> Show passed checks</button>
+          <div id="passes" hidden></div>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to try the offline scanner.</noscript>
+    </section>
+    <section class="local">
+      <div><h2>Run StillTrue locally</h2><p>Node.js 22+ · No dependencies or API key required</p></div>
+      <button id="copy" title="Copy clone and scan commands"><span data-icon="terminal"></span> <span id="copyText">Copy commands</span><span data-icon="copy"></span></button>
+      <pre id="commands" hidden></pre>
+    </section>
+  </main>
+  <footer><span>Built by <a href="https://leonshala.dev/">Leon Shala</a></span><a href="https://github.com/leonsh10/stilltrue/blob/main/LICENSE">MIT License ↗</a></footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "@leonsh10/stilltrue",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Check coding agent instructions against the repository they describe.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "stilltrue": "./cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.js --example",
+    "check": "node cli.js",
+    "start": "node cli.js --help"
+  }
+}

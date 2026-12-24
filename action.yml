@@ -1,0 +1,12 @@
+name: StillTrue
+description: Check repository guidance against actual paths, scripts and project metadata
+inputs:
+  directory:
+    description: Root directory to check
+    default: '.'
+  strict:
+    description: Fail on review items too
+    default: 'false'
+runs:
+  using: node24
+  main: action.js
