@@ -60,7 +60,7 @@ The scanner walks the directory for AGENTS.md, AGENTS.override.md, CLAUDE.md, GE
 | Rule | Evidence | If they disagree |
 | --- | --- | --- |
 | Path | A local Markdown link or a file path in backticks vs. the file tree | **Error**. A unique matching filename is a hint, never an automatic rename. |
-| Script | Explicit run commands and common shortcuts such as `npm test` vs. the nearest package.json | **Error** for a missing script. Ambiguous workspace and lifecycle cases go to review. |
+| Script | Explicit run commands, `npm test` and common pnpm shortcuts like dev and build vs. the nearest package.json | **Error** for a missing script. Ambiguous workspace and lifecycle cases go to review. |
 | Package manager | Install or script commands vs. the nearest packageManager field or lockfile | **Review**. Multiple lockfiles can be intentional. |
 | Node version | A direct instruction like “Use Node 22” vs. the major version pinned in .nvmrc or .node-version | **Review**. A local development pin is different from a minimum supported version. |
 
@@ -69,6 +69,8 @@ For example, a single test command can pass the script check and still use the w
 ### Where the checks stop
 
 - Links resolve from the document. Plain paths in backticks can also resolve from the project root. Paths are case-sensitive. Use forward slashes.
+- A bare `Node.js` in backticks refers to the runtime. Use an explicit relative path or a Markdown link to refer to a file with that name.
+- StillTrue recognizes common pnpm shortcuts for dev, build, lint, preview, watch, typecheck, type-check, format, check and test, including colon suffixes like lint:ci. For other script names, write the full run command. This keeps built-in commands and arbitrary executables out of the script check.
 - This is a small pattern matcher. It can't tell if a script works or a policy still makes sense. It skips external URLs, anchors, paths outside the root, and commands after a directory change in a shell block. It doesn't interpret arbitrary shell syntax, workspace graphs or CI version matrices.
 - It checks files on disk, including untracked files. It skips symlinks and [common dependency and output folders](scan.js). It doesn't read gitignore rules. Missing generated paths and examples of intentionally broken commands may need human judgment.
 - Only recognized instructions and metadata files are read, with a 2 MiB limit per file. A malformed package manifest stops the scan. Reports can include filenames and matched text, so review them before sharing.

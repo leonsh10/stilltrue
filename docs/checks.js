@@ -53,10 +53,14 @@
     if (!command) return;
     const [, manager, args] = command;
     const script = /^(?:run(?:-script)?\s+([\w:.-]+)|(test|start|stop|restart))(?=\s|$)/.exec(args);
+    // pnpm can also run built-ins and local binaries. Only infer common script names.
+    const shorthand = manager === 'pnpm' &&
+      /^(?:dev|build|lint|preview|watch|typecheck|type-check|format|check|test)(?::[\w.-]+)*(?=\s|$)/.exec(args);
     const install = /^(install|ci|i)(?:\s|$)/.test(args);
     if (manager === 'bun' && /^test(?:\s|$)/.test(args)) return; // Built-in test runner
-    if (!script && !install) return;
-    return { manager, script: script?.[1] || script?.[2] };
+    if (script) return { manager, script: script[1] || script[2] };
+    if (shorthand) return { manager, script: shorthand[0], shorthand: true };
+    if (install) return { manager };
   }
 
   function check(snapshot) {
@@ -125,7 +129,7 @@
           if (manager) {
             const ok = manager.name === cmd.manager;
             const fix = !ok && manager.name && !/^(?:\$\s+)?\w+\s+(ci|i)\b/.test(value)
-              ? value.replace(cmd.manager, manager.name) : undefined;
+              ? value.replace(cmd.manager, cmd.shorthand ? manager.name + ' run' : manager.name) : undefined;
             report('package-manager', ok ? 'pass' : 'review', value,
               ok ? 'Package manager matches' : manager.name ? 'Different package manager' : 'Multiple lockfiles',
               manager.evidence, fix);
@@ -143,6 +147,8 @@
 
         function inspectPath(value, link) {
           let path = value.split(/[?#]/)[0];
+          // In prose, `Node.js` names the runtime. Links and explicit paths are unambiguous.
+          if (!link && /^node\.js$/i.test(value)) return;
           if (!path || /^(?:[a-z]+:|\/|~)/i.test(path) || /[<>`*{}|$\\]/.test(path)) return;
           if (!link && !/^(?:(?:\.{1,2}\/|[\w.-]+\/)[\w./@-]*|[\w.-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|md|json|yaml|yml|toml))$/.test(path)) return;
           if (!link && !/\/$|\.[\w-]+$/.test(path)) return;

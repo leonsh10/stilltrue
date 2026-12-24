@@ -67,6 +67,25 @@ test('a directory with no references is reported honestly', t => {
   const out = run(project(t,{}));
   assert.match(out.stdout,/Nothing was verified/);
 });
+test('a real checkout can mention Node.js and run a declared pnpm dev script', t => {
+  const root = project(t, {
+    'AGENTS.md':'Use `Node.js` to run the CLI.\nStart with `pnpm dev`.',
+    'package.json': JSON.stringify({scripts:{dev:'vite'}})
+  });
+  const out = run(root,['--strict','--json']);
+  assert.equal(out.status,0);
+  assert.deepEqual(JSON.parse(out.stdout).counts,{pass:1,review:0,error:0});
+});
+test('the action annotates only the missing dev script in a mixed instruction file', t => {
+  const root = project(t, {
+    'README.md':'Use `Node.js`.\n\n```bash\npnpm dev\n```',
+    'package.json':'{"scripts":{"test":"node --test"}}'
+  });
+  const out = run(root,[],{INPUT_DIRECTORY:'.'});
+  assert.equal(out.status,1);
+  assert.match(out.stdout,/::error file=README.md,line=4,title=StillTrue script::.*dev/);
+  assert.doesNotMatch(out.stdout,/Missing path/);
+});
 test('the action annotates paths relative to the checkout and escapes commas', t => {
   const root = project(t,{'a,b/README.md':'`src/old.ts`'});
   const out = run(root,[],{INPUT_DIRECTORY:'a,b'});
