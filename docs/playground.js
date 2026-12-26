@@ -6,6 +6,7 @@ const icons = {
   pass: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l3 3 7-7',
   error: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9l6 6m0-6-6 6',
   review: 'M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3Z M12 9v4m0 4v.2',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6 M12 7v.3',
   folder: 'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z',
   file: 'M5 2h9l5 5v15H5Z M14 2v6h5M9 12h6m-6 4h4',
   down: 'm6 9 6 6 6-6', arrow: 'M6 18 18 6M6 6h12v12',
@@ -63,7 +64,7 @@ function syncScroll() {
 }
 function paint(lines, findings) {
   const statuses = new Map();
-  for (const f of findings) if (statuses.get(f.line) !== 'error') statuses.set(f.line,f.status);
+  for (const f of findings) if (!statuses.has(f.line)) statuses.set(f.line,f.status);
   $('paint').replaceChildren();
   $('lines').replaceChildren();
   lines.forEach((text,i) => {
@@ -105,7 +106,7 @@ function finding(hit) {
   jump.onclick = () => selectFinding(hit,false);
   const row = el('div','finding ' + hit.status,
     el('div','item',icon(hit.status),el('b','',hit.title),jump),
-    el('p','',hit.evidence));
+    el('p','',hit.confidence ? hit.confidence[0].toUpperCase()+hit.confidence.slice(1)+' confidence · '+hit.evidence : hit.evidence));
   if (hit.fix) {
     const apply = el('button','fix','Apply');
     apply.setAttribute('aria-label','Apply ' + hit.fix);
@@ -117,10 +118,10 @@ function finding(hit) {
 
 function render() {
   const report = check(snapshot(example,input.value));
-  const {error,review,pass} = report.counts;
-  const issues = report.results.filter(f => f.status !== 'pass');
+  const {error,review,info,pass} = report.counts;
+  const issues = ['error','review','info'].flatMap(status=>report.results.filter(f=>f.status===status));
   paint(input.value.split('\n'),issues);
-  $('stats').replaceChildren(...[['error',error,error === 1 ? 'error':'errors'],['review',review,'to review'],['pass',pass,'passed']]
+  $('stats').replaceChildren(...[['error',error,error === 1 ? 'error':'errors'],['review',review,'to review'],...(info ? [['info',info,'info']] : []),['pass',pass,'passed']]
     .map(([status,n,label]) => el('span',status,icon(status),n + ' ' + label)));
   $('results').replaceChildren();
   $('passes').replaceChildren();
@@ -161,3 +162,38 @@ $('copy').onclick = async () => {
     timer = setTimeout(() => { $('copyText').textContent = 'Copy commands'; },2200);
   } catch { $('copyText').textContent = 'Select commands below'; }
 };
+
+// A separate, repeatable PR example. The CLI and this view use the same
+// comparison, including duplicate counts and severity changes.
+const checkout = examples[0];
+const initial = snapshot(checkout);
+const beforeTree = {...initial, files:initial.files.filter(p=>p!=='src/auth' && p!=='src/auth/auth.ts').concat('src/auth.ts')};
+const beforeScan = check(beforeTree);
+let onPR = true, proposed = checkout.body;
+function renderPR() {
+  const current = window.StillTrue.compare(beforeScan,check(snapshot(checkout,proposed)),'main');
+  const {existing,counts} = current.comparison;
+  const broken = current.results.find(h=>h.change==='new' && h.status==='error');
+  $('beforePR').setAttribute('aria-pressed',String(!onPR));
+  $('afterPR').setAttribute('aria-pressed',String(onPR));
+  $('prPath').textContent = onPR ? 'src/auth/auth.ts' : 'src/auth.ts';
+  $('prGuide').textContent = (onPR ? proposed : checkout.body).split('\n')[11];
+  $('prState').className = !onPR ? 'base' : broken ? 'blocked' : 'clear';
+  $('prState').textContent = !onPR ? 'On main' : broken ? 'Merge blocked' : 'Ready to merge';
+  $('prCounts').textContent = onPR
+    ? counts.error+' new '+(counts.error===1?'error':'errors')+' · '+existing+' existing warnings'
+    : beforeScan.counts.pass+' checks passed · '+beforeScan.counts.review+' warnings';
+  $('prReason').textContent = !onPR ? 'The file is here. The Node and package manager warnings already existed.'
+    : broken ? 'The guide still points to '+broken.value+'. Update the path and run the comparison again.'
+    : 'The path matches again. Both older warnings are still visible in a full scan.';
+  $('prApply').textContent = !onPR ? 'View pull request →' : broken ? 'Fix path and recheck' : 'Undo fix';
+  $('prApply').onclick = () => {
+    if (!onPR) onPR = true;
+    else proposed = broken ? proposed.replace(broken.value,broken.fix) : checkout.body;
+    renderPR();
+  };
+}
+$('beforePR').onclick = ()=>{onPR=false;renderPR();};
+$('afterPR').onclick = ()=>{onPR=true;renderPR();};
+$('prReset').onclick = ()=>{onPR=true;proposed=checkout.body;renderPR();};
+renderPR();

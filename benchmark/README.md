@@ -1,0 +1,56 @@
+# StillTrue field review
+
+I selected 50 public open-source projects across AI tooling, web frameworks, developer tools, backends and JavaScript libraries. This is a convenience sample. Big monorepos contribute many more checks than small packages.
+
+## Reproduce the comparison
+
+Use Node 22 or newer and recent Git. Run from the StillTrue repository root in a full clone containing the [baseline commit](https://github.com/leonsh10/stilltrue/commit/bd4619dd085136a37a683d93e173981e2205a590). The first step contacts public GitHub repositories. Use a fresh local cache outside the checkout.
+
+```sh
+node benchmark/capture.js ../stilltrue-snapshots
+node benchmark/run.js ../stilltrue-snapshots
+```
+
+Open index.html inside the cache's report folder. It includes each reviewed case and the link to its pinned source. The folder also contains the summary, per-project totals, review notes and current findings in JSON. Keep the raw cache and findings local. The benchmark can be rerun offline after capture. To refresh from scratch, use a new cache directory.
+
+## What was measured
+
+- [Project list](projects.json) pins every Git commit. The capture step reads the tree plus recognized instructions and metadata. It skips submodules, symlinks and excluded directories. It never installs or runs project code. Local untracked files, Git LFS expansion and generated artifacts are outside the snapshot.
+- [Comparison](run.js) checks the original and revised engines against the same trees. Nine malformed fixture manifests in four projects stop the original inventory. To compare the engines across all 50 snapshots, the original pass omits those files. The revised inventory only parses the root manifest and manifests above a document. The runner stops if an omitted manifest would affect that scan.
+- The full counts include repeated references. For the [manual review](review.json), deduplicate by repository, file, line, rule and value. Sort each group by the SHA-256 of that tuple. Inspect all original flagged Markdown link locations, the first 70 other paths, 25 script references and 25 manager or version checks. The hash orders cases independently of their severity.
+- A missing reference means its destination or script was absent where the documentation pointed. Some lines repeat the same issue. Examples include generated output and instructions for consumers. Context covers working directories, labels and shorthand. Uncertain cases need project knowledge.
+- A skipped reference contributes no passing check. Review items block only in strict mode. A project with zero supported checks has no verdict.
+- This is a development set used to tune the scanner. It cannot estimate recall, general accuracy, how many maintainers agree, or how often repositories have stale docs. Recheck candidate fixes against the current upstream branch before any outreach.
+
+## Repeating the 30-project comparison
+
+The first run was independent. The current revision uses those findings for development. Always write the rerun to a separate directory and keep the frozen original intact.
+
+The [holdout list](holdout.json) was fixed before evaluation. None of these repositories appear in the development set. Fetch the pinned Git commits and their first parents, then run the local comparison. The first command needs network access. All three commands require Node 22 or newer.
+
+```sh
+node benchmark/collect-holdout.js ../stilltrue-30
+node benchmark/holdout.js ../stilltrue-30
+node benchmark/holdout-report.js ../stilltrue-30
+```
+
+The second command writes the results before setting a nonzero exit status if any controlled expectation differs. Run the report command even when the experiment disagrees with an expectation. Open the report folder's index.html. For the original local comparison only, the optional second argument to the evaluation script is the path to the trusted previous local checker module. Do not pass third-party code. Without that argument, the previous-version column is omitted.
+
+The real comparisons use all supported instructions at each revision. The eight controls per project use an additional temporary package in memory. They cover line shifts, adding a broken link, adding a duplicate, removing a target, removing a script, shorthand references, generated files and a repair. A duplicate occurrence is new even when the same reference was present before.
+
+The initial review deduplicated by repository, file, line, rule and value, sorted by digest and selected 100 high, 35 medium and 15 low findings. Reruns keep these same 150 references, even when their ratings change. The assessments are tied to these frozen versions and line references. The report checks the reviewed identifiers to prevent applying old labels to a changed sample.
+
+The original run matched 239 of 240 expectations. In the Langfuse control a script of the same name remained at the workspace root. The revised comparison checks whether the same nested manifest previously provided that documented script. It now flags the deletion, while a standalone scan can still ask for review.
+
+## Release candidate results
+
+| Evaluation | Documents | High before | High now | Medium now | Low now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First 50 | 3,178 | 362 | 336 | 4,353 | 263 |
+| Next 30 | 5,582 | 397 | 233 | 3,797 | 246 |
+
+Before refers to the previous local build, after the first confidence rules. The original development harness also reports the earlier public Git revision as a separate baseline. No custom exclusions were applied. The total number of alerts increased by seven, from 9,221 to 9,228. Most of the change is a shift in severity.
+
+All 49 previously verified references still blocked. Across the 303 reviewed entries, five context or example cases still blocked. Uncertain cases are separate. Of the 30 real commit pairs, only four changed supported documents. There were two new reviews and zero new errors. This is a small sample of history.
+
+The same 240 controls now match their expectations. The 80 snapshots are known regression cases. No one should infer real-world accuracy from the controls or the reviewed panel.

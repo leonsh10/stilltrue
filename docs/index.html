@@ -8,6 +8,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="checks.js"></script>
+  <script defer src="compare.js"></script>
   <script defer src="examples.js"></script>
   <script defer src="playground.js"></script>
 </head>
@@ -50,6 +51,31 @@
         </div>
       </div>
       <noscript>Enable JavaScript to try the offline scanner.</noscript>
+    </section>
+    <section id="pull-request" aria-labelledby="caseTitle">
+      <div class="caseTop">
+        <div><span class="eyebrow">PULL REQUEST #42</span><h2 id="caseTitle">A file moved. The instructions didn’t.</h2></div>
+        <button id="prReset"><span data-icon="reset"></span> Restart</button>
+      </div>
+      <p>The checkout service already has two setup warnings. This change moves the auth module. See which finding would block the merge.</p>
+      <div class="caseGrid">
+        <div class="caseFile">
+          <div class="branches" role="group" aria-label="Compare revisions">
+            <button id="beforePR" aria-pressed="false">Before</button>
+            <button id="afterPR" aria-pressed="true">Pull request</button>
+          </div>
+          <div class="pathPreview"><span>Repository</span><code id="prPath"></code>
+          <span>AGENTS.md · line 12</span><code id="prGuide"></code></div>
+        </div>
+        <div class="caseGate">
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="prState"></strong>
+            <p id="prCounts"></p>
+            <p id="prReason"></p>
+          </div>
+          <button id="prApply"></button>
+        </div>
+      </div>
     </section>
     <section class="local">
       <div><h2>Run StillTrue locally</h2><p>Node.js 22+ · No dependencies or API key required</p></div>

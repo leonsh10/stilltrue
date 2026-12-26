@@ -20,8 +20,8 @@ test('a bare Node.js mention is not a missing file, regardless of capitalization
 test('explicit paths and Markdown links still identify files named Node.js', () => {
   const hits = scan('`Node.js` `./Node.js` `src/node.js` [module](Node.js) `cli.js` `missing.js`');
   assert.deepEqual(hits.map(h => [h.value, h.status]), [
-    ['./Node.js', 'error'], ['src/node.js', 'error'], ['Node.js', 'error'],
-    ['cli.js', 'pass'], ['missing.js', 'error']
+    ['./Node.js', 'error'], ['src/node.js', 'review'], ['Node.js', 'error'],
+    ['cli.js', 'pass'], ['missing.js', 'review']
   ]);
 });
 

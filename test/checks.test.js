@@ -8,20 +8,20 @@ const analyze = (body, options) => check({files:[], docs:{'README.md': body}, ..
 
 test('the playground and CLI example agree on lines and counts', () => {
   const report = check(snapshot(examples[0]));
-  assert.deepEqual(report.counts,{pass:5,review:2,error:1});
+  assert.deepEqual(report.counts,{pass:5,review:2,error:1,info:0});
   assert.deepEqual(report.results.filter(r => r.fix).map(r => r.line),[4,5,12]);
 });
 test('the suggested edits repair the checkout instructions', () => {
   let body = examples[0].body;
   for (const hit of sample(body).results) if (hit.fix) body = body.replace(hit.value,hit.fix);
-  assert.deepEqual(sample(body).counts,{pass:8,review:0,error:0});
+  assert.deepEqual(sample(body).counts,{pass:8,review:0,error:0,info:0});
 });
 test('the design system needs a human to pick the new script', () => {
   const hits = check(snapshot(examples[1])).results;
   assert.equal(hits.find(r => r.rule === 'script' && r.status === 'error').fix,undefined);
 });
 test('release notes match', () => {
-  assert.deepEqual(check(snapshot(examples[2])).counts,{pass:5,review:0,error:0});
+  assert.deepEqual(check(snapshot(examples[2])).counts,{pass:5,review:0,error:0,info:0});
 });
 test('only links and explicit inline code, never plain prose', () => {
   assert.equal(analyze('Read src/a.js, then [docs](https://example.org) or [next](#next).').length,0);
@@ -38,7 +38,7 @@ test('out-of-tree paths and ignored entries are skipped', () => {
 });
 test('no suggestion when two paths share the same name', () => {
   const hit = analyze('`old/auth.ts`',{files:['v1/auth.ts','v2/auth.ts']})[0];
-  assert.equal(hit.status,'error');
+  assert.equal(hit.status,'review');
   assert.equal(hit.fix,undefined);
 });
 test('missing root file and POSIX path preserve CRLF line numbers', () => {
@@ -50,12 +50,12 @@ test('skip HTML comments and non-shell fences', () => {
 });
 test('scan shell chains but stop when the working directory changes', () => {
   const result = sample('```bash\n$ pnpm test && pnpm run missing\ncd api && npm run local\nnpm test\n```');
-  assert.deepEqual(result.counts,{pass:3,review:0,error:1});
+  assert.deepEqual(result.counts,{pass:3,review:0,error:1,info:0});
 });
 test('explicit packageManager takes precedence over an old lockfile', () => {
   const data = snapshot(examples[0],'`pnpm run lint`');
   data.files.push('yarn.lock');
-  assert.deepEqual(check(data).counts,{pass:2,review:0,error:0});
+  assert.deepEqual(check(data).counts,{pass:2,review:0,error:0,info:0});
 });
 test('two different lockfiles are ambiguous', () => {
   const hit = analyze('`npm ci`',{files:['yarn.lock','package-lock.json']})[0];

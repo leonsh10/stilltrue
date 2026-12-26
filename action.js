@@ -12,6 +12,8 @@ try {
   }
   const flags = [dir, '--github'];
   if (process.env.INPUT_STRICT?.toLowerCase() === 'true') flags.push('--strict');
+  if (process.env.INPUT_FAIL_ON) flags.push('--fail-on',process.env.INPUT_FAIL_ON);
+  if (process.env.INPUT_BASE) flags.push('--base',process.env.INPUT_BASE);
   run(flags);
 } catch {
   console.error('StillTrue could not open the requested directory inside the checkout.');

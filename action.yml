@@ -4,6 +4,12 @@ inputs:
   directory:
     description: Root directory to check
     default: '.'
+  base:
+    description: Optional local Git ref or SHA. Report only new findings compared with that commit.
+    default: ''
+  fail_on:
+    description: Override the project threshold with high, medium or none. Leave empty when using strict.
+    default: ''
   strict:
     description: Fail on review items too
     default: 'false'

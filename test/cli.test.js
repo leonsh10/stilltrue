@@ -74,7 +74,7 @@ test('a real checkout can mention Node.js and run a declared pnpm dev script', t
   });
   const out = run(root,['--strict','--json']);
   assert.equal(out.status,0);
-  assert.deepEqual(JSON.parse(out.stdout).counts,{pass:1,review:0,error:0});
+  assert.deepEqual(JSON.parse(out.stdout).counts,{pass:1,review:0,error:0,info:0});
 });
 test('the action annotates only the missing dev script in a mixed instruction file', t => {
   const root = project(t, {
@@ -87,7 +87,7 @@ test('the action annotates only the missing dev script in a mixed instruction fi
   assert.doesNotMatch(out.stdout,/Missing path/);
 });
 test('the action annotates paths relative to the checkout and escapes commas', t => {
-  const root = project(t,{'a,b/README.md':'`src/old.ts`'});
+  const root = project(t,{'a,b/README.md':'`./src/old.ts`'});
   const out = run(root,[],{INPUT_DIRECTORY:'a,b'});
   assert.equal(out.status,1);
   assert.match(out.stdout,/::error file=a%2Cb\/README.md,line=1/);
@@ -103,4 +103,15 @@ test('symlinked directories cannot send the scan outside the checkout', t => {
   fs.symlinkSync(external,path.join(root,'other'),process.platform === 'win32' ? 'junction':'dir');
   assert.equal(scan(root).documents,1);
   assert.equal(scan(root).results.length,0);
+});
+
+test('malformed package fixtures without documents do not stop the checkout scan', t => {
+  const root = project(t, {'README.md':'`npm test`','package.json':'{"scripts":{"test":"ok"}}',
+    'tests/broken/package.json':'{', 'other/fixtures/package.json':'[]'});
+  assert.equal(scan(root).counts.pass,1);
+});
+
+test('a malformed manifest governing a nested document remains a read error', t => {
+  const root = project(t, {'README.md':'','app/package.json':'[]','app/docs/AGENTS.md':'`npm test`'});
+  assert.throws(()=>scan(root), /Invalid manifest in app\/package.json/);
 });
