@@ -13,8 +13,10 @@ StillTrue checks the instructions in your repo against what's actually there. It
 With Node.js 22 or newer and Git, run this from the repository you want to check. It compares your working tree with HEAD in advisory mode.
 
 ```sh
-npx --yes --package=github:leonsh10/stilltrue#v1.1.0-rc.1 stilltrue --base HEAD --fail-on none
+npx --yes --allow-git=root --package=github:leonsh10/stilltrue#v1.1.0-rc.1 stilltrue --base HEAD --fail-on none
 ```
+
+The `--allow-git=root` flag lets npm 12 fetch this GitHub release for this command only. If your environment restricts Git dependencies, use the clone instructions below.
 
 To try a pull request without installing anything, open the [interactive demo](https://leonsh10.github.io/stilltrue/#pull-request) and switch between **Before** and **Pull request**. Fix the moved path and the two older warnings stay out of the way.
 
