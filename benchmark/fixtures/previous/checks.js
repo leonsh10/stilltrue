@@ -1,0 +1,278 @@
+// Same pure checker in the CLI and the offline playground. No filesystem access.
+(function (root) {
+  'use strict';
+
+  const locks = {
+    'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'package-lock.json': 'npm',
+    'npm-shrinkwrap.json': 'npm', 'bun.lock': 'bun', 'bun.lockb': 'bun'
+  };
+
+  function dirname(path) {
+    return path.slice(0, path.lastIndexOf('/') + 1);
+  }
+
+  // Paths in a snapshot always use forward slashes, relative to its root.
+  function resolve(base, path) {
+    const parts = base.split('/').filter(Boolean);
+    for (const part of path.split('/')) {
+      if (part === '..') {
+        if (!parts.length) return null;
+        parts.pop();
+      } else if (part && part !== '.') parts.push(part);
+    }
+    return parts.join('/');
+  }
+
+  function* parents(dir) {
+    while (true) {
+      yield dir;
+      if (!dir) return;
+      dir = dirname(dir.slice(0, -1));
+    }
+  }
+
+  function managerAt(dir, files, packages) {
+    for (const base of parents(dir)) {
+      const declared = packages[base + 'package.json']?.packageManager;
+      if (declared) {
+        const name = /^(npm|pnpm|bun|yarn)@/.exec(declared)?.[1];
+        return name ? { name, evidence: base + 'package.json → ' + declared } : null;
+      }
+      const present = Object.keys(locks).filter(f => files.has(base + f));
+      if (present.length) {
+        const names = new Set(present.map(f => locks[f]));
+        return names.size === 1 ? { name: locks[present[0]], evidence: base + present[0] }
+          : { evidence: present.map(f => base + f).join(', ') };
+      }
+    }
+    return null;
+  }
+
+  // Installing a published library is different from setting up this checkout.
+  function installsCheckout(args) {
+    const install = /^(?:install|ci|i)(?:\s+|$)(.*)$/.exec(args);
+    if (!install) return false;
+    return install[1].split(/\s+#|^#/)[0].trim().split(/\s+/)
+      .every(arg => !arg || (/^-/.test(arg) && !/^(?:-g|--global)(?:=|$)/.test(arg)));
+  }
+
+  function parseCommand(text) {
+    const command = /^(npm|pnpm|yarn|bun)\s+(.+)$/.exec(text.replace(/^\$\s+/, ''));
+    if (!command) return;
+    const [, manager, args] = command;
+    const script = /^(?:run(?:-script)?\s+([\w:.-]+)|(test|start|stop|restart))(?=\s|$)/.exec(args);
+    // pnpm can also run built-ins and local binaries. Only infer common script names.
+    const shorthand = manager === 'pnpm' &&
+      /^(?:dev|build|lint|preview|watch|typecheck|type-check|format|check|test)(?::[\w.-]+)*(?=\s|$)/.exec(args);
+    if (script?.[1]?.startsWith('-')) return;
+    if (manager === 'bun' && /^test(?:\s|$)/.test(args)) return; // Built-in test runner
+    if (script) return { manager, script: script[1] || script[2] };
+    if (shorthand) return { manager, script: shorthand[0], shorthand: true };
+    if (installsCheckout(args)) return { manager };
+  }
+
+  function check(snapshot) {
+    const { docs, packages = {}, versions = {}, ignored = [] } = snapshot;
+    const files = new Set(snapshot.files);
+    const byName = new Map();
+    for (const file of files) {
+      const name = file.split('/').pop();
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(file);
+    }
+    function uniqueName(name) {
+      const paths = byName.get(name);
+      return paths?.length === 1 ? paths[0] : undefined;
+    }
+    const results = [];
+    const rootPackage = packages['package.json'];
+    const rootManager = managerAt('', files, packages);
+    const workspace = files.has('pnpm-workspace.yaml') || rootPackage?.workspaces;
+    // A suffix can explain shorthand in prose. It cannot prove a path is correct.
+    function suffixExists(path) {
+      const key = path.replace(/\/$/, '');
+      const matches = byName.get(key.split('/').pop());
+      return matches?.some(file => file.endsWith('/' + key));
+    }
+    for (const [file, body] of Object.entries(docs)) {
+      const dir = dirname(file);
+      const nearest = [...parents(dir)].map(d => d + 'package.json').find(f => Object.hasOwn(packages, f));
+      const localManager = managerAt(dir, files, packages);
+      const pin = [...parents(dir)].flatMap(d => [d + '.nvmrc', d + '.node-version'])
+        .find(f => Object.hasOwn(versions, f));
+      let fence = '';
+      let shell = false;
+      let comment = false;
+      let changedDirectory = false;
+      let rootBlock = false;
+      let rootIntro = false;
+      let namingExamples = false;
+
+      for (const [index, raw] of body.split(/\r?\n/).entries()) {
+        const line = index + 1;
+        const report = (rule, status, value, title, evidence, fix) => {
+          const confidence = {error:'high',review:'medium',info:'low'}[status];
+          results.push({file, line, rule, status, ...(confidence ? {confidence} : {}),
+            value, title, evidence, ...(fix ? {fix} : {})});
+        };
+        const delimiter = /^\s*(`{3,}|~{3,})(.*)$/.exec(raw);
+        if (delimiter && (!fence || delimiter[1].startsWith(fence))) {
+          fence = fence ? '' : delimiter[1];
+          rootBlock = !!fence && rootIntro;
+          rootIntro = false;
+          changedDirectory = false;
+          shell = /^(?:sh|bash|shell|zsh|console|powershell|pwsh)?$/i.test(delimiter[2].trim());
+          continue;
+        }
+        if (fence && !shell) continue;
+        let text = raw;
+        if (!fence) {
+          if (comment) {
+            if (!text.includes('-->')) continue;
+            text = text.slice(text.indexOf('-->') + 3);
+            comment = false;
+          }
+          text = text.replace(/<!--.*?-->/g, '');
+          if (text.includes('<!--')) {
+            comment = true;
+            text = text.slice(0, text.indexOf('<!--'));
+          }
+        }
+
+        const heading = !fence && /^\s*#{1,6}\s+(.+)$/.exec(text);
+        if (heading) namingExamples = /\b(?:file naming|naming conventions)\b/i.test(heading[1]);
+        const fromRoot = fence ? rootBlock :
+          /\b(?:from|at|in)\s+(?:the\s+)?(?:repo(?:sitory)?|project|workspace)\s+root\b/i.test(text);
+        if (!fence && text.trim()) rootIntro = fromRoot && /:\s*$/.test(text);
+        const manifest = fromRoot ? 'package.json' : nearest;
+        const pkg = packages[manifest];
+        const manager = fromRoot ? rootManager : localManager;
+
+        // Only explicit pins. A CI runtime or minimum version is not a requirement.
+        const node = !fence && /\b(?:use|requires?|install)\s+node(?:\.js)?\s+v?(\d{1,3})\b(?!\.\w|[+-]|\s+or\b)/i.exec(text);
+        if (node && pin) {
+          const actual = /^v?(\d+)(?:\.\d+){0,2}$/.exec(versions[pin])?.[1];
+          if (actual) {
+            const ok = actual === node[1];
+            report('node-version', ok ? 'pass' : 'review', node[0],
+              ok ? 'Node version matches' : 'Different Node version', pin + ' specifies Node ' + versions[pin],
+              ok ? undefined : node[0].replace(/\d+$/, actual));
+          }
+        }
+
+        function inspectCommand(value) {
+          const cmd = parseCommand(value);
+          if (!cmd) return false;
+          if (/\s(?:--(?:prefix|workspaces?|filter|dir|cwd)|-C|-w)(?:[=\s]|$)/.test(value)) return true;
+          if (manager) {
+            const ok = manager.name === cmd.manager;
+            const fix = !ok && manager.name && !/^(?:\$\s+)?\w+\s+(ci|i)\b/.test(value)
+              ? value.replace(cmd.manager, cmd.shorthand ? manager.name + ' run' : manager.name) : undefined;
+            report('package-manager', ok ? 'pass' : 'review', value,
+              ok ? 'Package manager matches' : manager.name ? 'Different package manager' : 'Multiple lockfiles',
+              manager.evidence, fix);
+          }
+          if (cmd.script && pkg) {
+            const scripts = pkg.scripts || {};
+            const ok = Object.hasOwn(scripts, cmd.script);
+            const workspaceRoot = files.has(dirname(manifest) + 'pnpm-workspace.yaml') || pkg.workspaces;
+            const rootScript = workspace && !fromRoot && manifest !== 'package.json' &&
+              Object.hasOwn(rootPackage?.scripts || {}, cmd.script);
+            const implicit = ['start', 'restart', 'stop'].includes(cmd.script) || workspaceRoot || rootScript;
+            report('script', ok ? 'pass' : implicit ? 'review' : 'error', value,
+              ok ? 'Script exists' : 'Script “' + cmd.script + '” not listed',
+              !ok && rootScript ? 'Listed in the workspace root, absent from ' + manifest + '. Check the working directory.'
+                : manifest + ' scripts → ' + (Object.keys(scripts).join(', ') || '(none)'));
+          }
+          return true;
+        }
+
+        function inspectPath(value, link, preceding = '') {
+          let path = value.split(/[?#]/)[0];
+          // In prose, `Node.js` names the runtime. Links and explicit paths are unambiguous.
+          if (!link && /^node\.js$/i.test(value)) return;
+          if (!path || /^(?:[a-z]+:|\/|~)/i.test(path) || /[<>`*{}|$\\]/.test(path)) return;
+          if (!link && !/^(?:(?:\.{1,2}\/|[\w.-]+\/)[\w./@-]*|[\w.-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|md|json|yaml|yml|toml))$/.test(path)) return;
+          if (!link && !/\/$|\.[\w-]+$/.test(path)) return;
+          try { path = decodeURIComponent(path); } catch { return; }
+          if (link && (path === '...' || path.includes(']('))) return;
+          if (link && /^(?:URL|LINK|TBD)$/.test(path) && !files.has(resolve(dir,path))) {
+            report('path','info',value,'Possible link placeholder','Check whether this is part of a template.');
+            return;
+          }
+          const relative = /^\.{1,2}\//.test(path);
+          const shorthand = !link && !relative;
+          const bases = shorthand ? [dir, ...(nearest ? [dirname(nearest)] : []), ''] : [dir];
+          const options = bases.map(base => resolve(base, path)).filter(Boolean);
+          if (!options.length) return;
+          const found = options.find(p => files.has(p));
+          if (found) {
+            report('path','pass', value, 'Path exists', found);
+            return;
+          }
+          if (options.some(p => ignored.some(skip => p === skip || p.startsWith(skip + '/')))) return;
+          if (/(?:^|\/)\.env(?:\.local)?$/.test(path)) {
+            report('path','info',value,'Possible local configuration','This file may only exist after setup.');
+            return;
+          }
+          if (!link) {
+            // These outputs can be absent from a fresh checkout.
+            if (/(?:^|\/)(?:node_modules|dist|coverage|\.next|\.nuxt|\.turbo|__pycache__)\//.test(path)) {
+              report('path','info',value,'Possible generated path','Dependencies or build output may be absent on a fresh checkout.');
+              return;
+            }
+            if (/^\.(?:(?:[\w-]+\.)*test\.|d\.)[jt]sx?$/.test(path) || path.includes('/.../')) return;
+            if (shorthand && /^(?:application|text|image|audio|video)\/[\w.+-]+$/.test(path) &&
+                /\b(?:mime|content-type|media type)\b/i.test(raw)) return;
+            if (shorthand && !path.includes('/') && namingExamples) return;
+            // Do not mistake an example or a file a reader is about to create for a prerequisite.
+            const output = /\b(?:create|generate|write|save|output|emit|write\/update|such as|e\.g\.,?)(?:\s+(?:to|into|as))?(?:\s+(?:an?|the))?(?:\s+new)?(?:\s+file)?\s*$/i;
+            if (output.test(preceding)) {
+              report('path','info',value,'Possible example or output','This path may be created by the instructions.');
+              return;
+            }
+            if (shorthand && suffixExists(path)) {
+              const exact = uniqueName(path.replace(/\/$/, '').split('/').pop());
+              report('path', 'review', value, 'Check the base directory',
+                exact ? 'Possible shorthand for ' + exact : 'Matches elsewhere. Check which directory was intended.');
+              return;
+            }
+          }
+          const match = uniqueName(path.split('/').pop());
+          // An unqualified filename in prose often describes a consumer's project.
+          // For a shortened path require a known parent, or a likely move, before blocking.
+          const parentExists = options.some(p => files.has(dirname(p).slice(0,-1)));
+          if (shorthand && (!path.includes('/') || path.endsWith('/') || (!parentExists && !match))) {
+            report('path','review',value,'Unresolved shorthand','Check the intended directory or use an explicit relative path.');
+            return;
+          }
+          const hint = match && !dir ? match + value.slice(value.split(/[?#]/)[0].length) : undefined;
+          report('path', 'error', value, 'Missing path', match ? 'Same name found at ' + match
+            : 'No entry at ' + options[0], hint);
+        }
+
+        if (fence) {
+          for (const part of text.split(/\s*(?:&&|\|\||;)\s*/)) {
+            if (/^(?:\$\s+)?(?:cd|pushd|popd)(?:\s|$)/.test(part.trim())) changedDirectory = true;
+            if (!changedDirectory) inspectCommand(part.trim());
+          }
+        } else {
+          // A link label can abbreviate the actual destination.
+          text = text.replace(/\[([^\[\]\n]*)\](?=\()/g, (_, label) => '[' + label.replaceAll('`', ' ') + ']');
+          const references = /`([^`\n]+)`|\]\(([^)\s]+)(?:\s+["'][^)]*["'])?\)/g;
+          for (const ref of text.matchAll(references)) {
+            const [, code, link] = ref;
+            if (link) inspectPath(link, true);
+            else if (!inspectCommand(code.trim())) inspectPath(code, false, text.slice(Math.max(0,ref.index-64),ref.index));
+          }
+        }
+      }
+    }
+    const counts = {pass: 0, error: 0, review: 0, info: 0};
+    for (const result of results) counts[result.status]++;
+    return {documents: Object.keys(docs).length, counts, results};
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = {check};
+  else root.StillTrue = {check};
+})(globalThis);

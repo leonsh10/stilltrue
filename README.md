@@ -2,11 +2,9 @@
 
 [Try the interactive demo](https://leonsh10.github.io/stilltrue/) · [How it works](#what-it-checks) · [GitHub Action](#use-it-in-a-pull-request) · [MIT](LICENSE)
 
-**Your coding agent followed the instructions. The instructions were six months out of date.**
+I’d run Tracebench so many times that I forgot its results folder doesn’t exist on a fresh clone. StillTrue flagged the path in my README. I fixed it by explaining when the folder gets created.
 
-Somebody moves the auth code, switches package managers and updates the Node version. The tests pass. The next person to open a coding agent gets sent straight to a file that no longer exists.
-
-StillTrue checks the instructions in your repo against what's actually there. It runs locally with Node.js, reads files without executing their contents and makes no network calls.
+StillTrue checks the paths, scripts and setup instructions in your docs against the files in your repo. It runs locally and never executes the commands it reads.
 
 ## Try the release candidate
 
@@ -148,7 +146,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: leonsh10/stilltrue@main
+      - uses: leonsh10/stilltrue@f67117cab0fcdaab907923fc404011234911feae # v1.1.0-rc.1
         with:
           base: ${{ github.event.pull_request.base.sha }}
           directory: '.'
@@ -157,7 +155,7 @@ jobs:
 
 This example starts in advisory mode. Remove the fail_on input to use your project policy. On a pull request the example uses the base commit and the checked out merge result. For a full scan, omit the base input. On a shallow clone, an unavailable base exits with code 2 so a comparison cannot silently pass. Use recent Git with a full checkout and local history.
 
-For a reproducible build, replace `main` with a reviewed commit SHA. Set `strict` to `true` without fail_on to block review items too. See the [workflow that checks this repository](.github/workflows/test.yml).
+The example pins the action to the release candidate’s commit. Set `strict` to `true` without fail_on to block review items too. See the [workflow that checks this repository](.github/workflows/test.yml).
 
 ## What I learned from 80 repositories
 
@@ -167,12 +165,13 @@ I checked 8,760 documents in 80 pinned projects. The last 30 were originally an 
 
 | Fixed review set | Before this revision | Release candidate |
 | --- | ---: | ---: |
+| All blocking findings | 759 | 569 |
 | Previously verified missing references that still block | 49/49 | 49/49 |
 | Context or example cases that blocked, first 50 projects | 3 | 3 |
 | Context cases that blocked, next 30 projects | 45 | 2 |
 | Controlled changes with the expected outcome | 239/240 | 240/240 |
 
-The comparison uses no project-specific exclusions. One failure was especially useful. Removing a script in a nested package left a script with the same name at the root. Comparing the manifests let me distinguish a confirmed deletion from an ambiguous command.
+I compared an earlier local build with the release candidate, using the same snapshots and no project-specific exclusions. [Reproduce both runs](benchmark/README.md#reproduce-the-comparison) with the archived checker. One failure was especially useful. Removing a script in a nested package left a script with the same name at the root. Comparing the manifests let me distinguish a confirmed deletion from an ambiguous command.
 
 The 240 controls repeat eight scenarios in 30 workspaces. They don't measure accuracy in the wild. The reviewed findings are a sample. Some templates, routes and references to other checkouts still need a person. [Benchmark details and reproducibility](benchmark/README.md)
 

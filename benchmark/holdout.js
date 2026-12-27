@@ -20,34 +20,7 @@ if (fs.existsSync(freeze)) {
 // Optional comparison with the exact local pre-confidence version, supplied by the reviewer.
 const old = process.argv[3] ? require(path.resolve(process.argv[3])).check : null;
 const rows=[], alerts=[], trials=[];
-function experiment(snapshot,repo,sha) {
-  const file='stilltrue-control/AGENTS.md';
-  assert(!snapshot.files.includes('stilltrue-control'));
-  const body='[guide](guide.md)\n[legacy](legacy.md)\nRun `npm run check`\n';
-  const setup={
-    ...snapshot,
-    files:[...snapshot.files,'stilltrue-control',file,'stilltrue-control/package.json','stilltrue-control/guide.md'],
-    docs:{...snapshot.docs,[file]:body},
-    packages:{...snapshot.packages,'stilltrue-control/package.json':{scripts:{check:'noop'},packageManager:'npm@10'}}
-  };
-  const pivot=check(setup);
-  const variants=[
-    ['line shift','\n\n'+body,{},[0,0,0]],
-    ['new link',body+'[bad](unknown.md)',{},[1,0,0]],
-    ['duplicate',body+'[again](legacy.md)',{},[1,0,0]],
-    ['deleted target',body,{files:setup.files.filter(p=>p!=='stilltrue-control/guide.md')},[1,0,0]],
-    ['removed script',body,{packages:{...setup.packages,'stilltrue-control/package.json':{scripts:{},packageManager:'npm@10'}}},[1,0,0]],
-    ['shorthand',body+'`short.ts`',{},[0,1,0]],
-    ['generated output',body+'Create `notes.json`',{},[0,0,1]],
-    ['repair',body.replace('legacy.md','guide.md'),{},[0,0,0]]
-  ];
-  for(const [scenario,text,patch,expected] of variants) {
-    const current=check({...setup,...patch,docs:{...setup.docs,[file]:text}});
-    const {counts}=compare(pivot,current,sha).comparison;
-    const observed=[counts.error,counts.review,counts.info];
-    trials.push({repo,scenario,expected,observed,ok:observed.every((n,i)=>n===expected[i])});
-  }
-}
+const {experiment} = require('./controls.js');
 for(const {repo,sha} of projects) {
   const saved=JSON.parse(fs.readFileSync(path.join(cache,repo.replace('/','--')+'.json')));
   assert.equal(saved.sha,sha);
@@ -65,7 +38,7 @@ for(const {repo,sha} of projects) {
     const url='https://github.com/'+repo+'/blob/'+sha+'/'+h.file.split('/').map(encodeURIComponent).join('/')+'#L'+h.line;
     alerts.push({id,repo,sha,url,...h});
   }
-  experiment(head,repo,sha);
+  trials.push(...experiment(head,repo,sha,check,compare));
 }
 function aggregate(field) {
   const entries=rows.map(r=>field==='new'?r.delta.counts:r[field]);

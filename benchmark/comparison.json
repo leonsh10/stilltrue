@@ -1,0 +1,44 @@
+{
+  "fixtures": {
+    "fixtures/previous/checks.js": "38b964e5eb8effbf5d82302137a90ab07cdf39feba33eb4e6d84b76e729a9a34",
+    "fixtures/previous/compare.js": "fa1a255ddfeae6afa9215fba77b359046e1aa94006076c9e9712b8ea4c3b03e1"
+  },
+  "expected": {
+    "first50": {
+      "projects": 50,
+      "documents": 3178,
+      "previous": {
+        "blocking": 362,
+        "alerts": 4950,
+        "missing": 27,
+        "context": 3,
+        "controls": 0
+      },
+      "current": {
+        "blocking": 336,
+        "alerts": 4952,
+        "missing": 27,
+        "context": 3,
+        "controls": 0
+      }
+    },
+    "next30": {
+      "projects": 30,
+      "documents": 5582,
+      "previous": {
+        "blocking": 397,
+        "alerts": 4271,
+        "missing": 22,
+        "context": 45,
+        "controls": 239
+      },
+      "current": {
+        "blocking": 233,
+        "alerts": 4276,
+        "missing": 22,
+        "context": 2,
+        "controls": 240
+      }
+    }
+  }
+}

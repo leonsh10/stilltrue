@@ -4,6 +4,22 @@ I selected 50 public open-source projects across AI tooling, web frameworks, dev
 
 ## Reproduce the comparison
 
+From a clone with Node.js 22 or newer and Git, run this once from the repository root.
+
+```sh
+node benchmark/reproduce.js ../stilltrue-cache
+```
+
+The first run fetches pinned public Git trees and selected files. Allow time and disk space for 80 projects. Use a dedicated folder outside the checkout. Later runs reuse matching snapshots and can run offline with a populated cache. The script reads third-party files as data and never runs their code.
+
+I kept the [previous checker and comparison code](fixtures/previous/) because I hadn’t tagged that build. Both versions see the same inputs. The script verifies the archived files, reruns the eight controlled changes in each of the last 30 projects, and checks the results against the [recorded totals](comparison.json). It writes `comparison.json` in your cache. A mismatch exits with a nonzero status.
+
+Look for **759 → 569** blocking findings and **239 → 240** passing controls. The total number of alerts actually rose by seven. Most of the difference comes from deciding which findings deserve to stop a merge. The labels for the 303 reviewed entries are fixed. Running this again checks the same judgments.
+
+## Inspect the original 50-project review
+
+The original review below starts from an older public commit. Its 4,602 blocking findings were counted before I added the first confidence rules. The 759 figure above covers all 80 projects at a later stage.
+
 Use Node 22 or newer and recent Git. Run from the StillTrue repository root in a full clone containing the [baseline commit](https://github.com/leonsh10/stilltrue/commit/bd4619dd085136a37a683d93e173981e2205a590). The first step contacts public GitHub repositories. Use a fresh local cache outside the checkout.
 
 ```sh
@@ -34,7 +50,7 @@ node benchmark/holdout.js ../stilltrue-30
 node benchmark/holdout-report.js ../stilltrue-30
 ```
 
-The second command writes the results before setting a nonzero exit status if any controlled expectation differs. Run the report command even when the experiment disagrees with an expectation. Open the report folder's index.html. For the original local comparison only, the optional second argument to the evaluation script is the path to the trusted previous local checker module. Do not pass third-party code. Without that argument, the previous-version column is omitted.
+The second command writes the results before setting a nonzero exit status if any controlled expectation differs. Run the report command even when the experiment disagrees with an expectation. Open the report folder's index.html. For the prior build’s counts alongside the new ones, run `node benchmark/holdout.js ../stilltrue-30 benchmark/fixtures/previous/checks.js` before generating the report.
 
 The real comparisons use all supported instructions at each revision. The eight controls per project use an additional temporary package in memory. They cover line shifts, adding a broken link, adding a duplicate, removing a target, removing a script, shorthand references, generated files and a repair. A duplicate occurrence is new even when the same reference was present before.
 
