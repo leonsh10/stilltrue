@@ -1,12 +1,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {check} = require('./docs/checks.js');
+const {check,skip,guidance,manifestPaths,parseManifest} = require('./docs/checks.js');
 const {loadConfig} = require('./config.js');
-
-const skip = new Set(['.git', 'node_modules', 'vendor', 'coverage', 'build', 'dist',
-  '.next', '.nuxt', '.cache', '.venv', '__pycache__', '.turbo', 'target']);
-const guidance = /^(?:AGENTS(?:\.override)?|CLAUDE|README|SKILL|GEMINI|copilot-instructions)\.md$/i;
 
 // Index names only. Never import package code or execute documented commands.
 function inventory(root, config=loadConfig(root)) {
@@ -52,23 +48,6 @@ function inventory(root, config=loadConfig(root)) {
     packages[key] = parseManifest(key,value);
   }
   return {files, docs, packages, versions, ignored};
-}
-
-function parseManifest(key,value) {
-  let data;
-  try { data = JSON.parse(value); } catch { throw Error('Invalid JSON in ' + key); }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid manifest in ' + key);
-  return data;
-}
-
-function manifestPaths(documents) {
-  const paths = new Set(['package.json']);
-  for (const file of documents) {
-    for (let i = file.indexOf('/'); i >= 0; i = file.indexOf('/', i + 1)) {
-      paths.add(file.slice(0, i + 1) + 'package.json');
-    }
-  }
-  return paths;
 }
 
 function scan(root, config) { return check(inventory(root,config)); }

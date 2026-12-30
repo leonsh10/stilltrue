@@ -123,3 +123,45 @@ footer a{color:#354767}
 #prApply{background:var(--blue);color:white;padding:10px 16px;font-size:14px;border-radius:9px;font-weight:600;margin-top:15px}
 #prApply:hover{background:#2641bc}
 @media(max-width:860px){.caseGrid{grid-template-columns:100%}#pull-request{padding:18px}.caseFile,.caseGate{padding:16px}.caseTop{align-items:start}.caseTop h2{max-width:19ch}}
+
+/* Local checkout */
+.modes{display:inline-flex;margin:20px auto 0;padding:4px;border:1px solid #d5def5;background:#ffffffbd;border-radius:13px;gap:3px}
+.modes a,.solid,.tabs button{padding:10px 16px;font-size:14px;font-weight:600;border-radius:9px}
+.modes a[aria-current=page],.solid{background:var(--blue);color:white;box-shadow:0 2px 4px #3456ee25}
+.solid:hover{background:#213fcc;color:white}
+#folderPanel,#workflow{padding:26px;background:white;border:1px solid #dce2ee;border-radius:18px;box-shadow:0 10px 22px #1d367409;overflow-wrap:anywhere}
+.pick,.scanLine,.tabs,.nextSteps{display:flex;align-items:center;gap:16px}
+.pickIcon{padding:16px;background:#edf2ff;border-radius:14px;color:var(--blue)}
+.pickIcon svg{width:30px;height:30px}
+.pick button{flex:none;margin-left:auto}
+#folderPanel p,#workflow p{font-size:14px;color:var(--muted);max-width:73ch;line-height:1.65;margin:6px 0}
+summary{cursor:pointer;font-weight:600}
+.privacy{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.scanLine{justify-content:space-between;font-weight:600;font-size:15px}
+.scanLine:has(#scanState:not(:empty)){margin-top:20px}
+#forget{flex:none;color:var(--blue)}
+.tabs{margin-top:16px;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);padding:7px 12px}
+.tabs button[aria-pressed=true]{background:#eff3ff;border-color:#9aaefa}
+.tabs button:disabled{opacity:.5;cursor:default}
+#issues{margin-top:14px;max-height:50vh;overflow:auto;scrollbar-width:thin}
+.scanHit{padding:16px 2px;border-top:1px solid var(--line);font-size:14px}
+.scanHit>code,.scanHit strong{display:block;margin-bottom:4px}
+.scanHit>code{color:#304fca}
+.scanHit>div,.scanHit code,#workflow code{font:13px/1.6 var(--mono)}
+#folderPanel .suggestion{color:#08795f}
+.nextSteps{flex-wrap:wrap;font-size:14px;font-weight:600;justify-content:center;color:#354973;margin:24px auto}
+#tryFolder{color:var(--blue)}
+#workflow{padding:19px 24px}
+#workflow .solid{margin:10px 0}
+#yaml{white-space:pre;overflow:auto;background:var(--ink);color:white;padding:17px;font:13px/1.6 var(--mono);border-radius:12px}
+@media(max-width:700px){
+  #folderPanel,#workflow{padding:18px}
+  .pick{align-items:start;flex-direction:column;gap:10px}
+  .pickIcon{display:none}
+  .pick button{width:100%;justify-content:center}
+  .modes a,.tabs button{padding:9px;font-size:13px}
+  .nextSteps{gap:12px;font-size:13px}
+  .tabs button{flex:1 0 42%;justify-content:center}
+}
+@media(max-width:370px){.modes svg{display:none}}

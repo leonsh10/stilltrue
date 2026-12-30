@@ -1,10 +1,18 @@
 # StillTrue
 
-[Try the interactive demo](https://leonsh10.github.io/stilltrue/) · [How it works](#what-it-checks) · [GitHub Action](#use-it-in-a-pull-request) · [MIT](LICENSE)
+[Scan your folder](https://leonsh10.github.io/stilltrue/#scan) · [Try an example](https://leonsh10.github.io/stilltrue/) · [How it works](#what-it-checks) · [GitHub Action](#use-it-in-a-pull-request) · [MIT](LICENSE)
 
 I’d run Tracebench so many times that I forgot its results folder doesn’t exist on a fresh clone. StillTrue flagged the path in my README. I fixed it by explaining when the folder gets created.
 
 StillTrue checks the paths, scripts and setup instructions in your docs against the files in your repo. It runs locally and never executes the commands it reads.
+
+## Try it on your project
+
+[Choose a project folder](https://leonsh10.github.io/stilltrue/#scan) and start with **Errors**. Each result shows the document, line and evidence. If you’d rather see what happens before picking a folder, [fix a moved file in a sample pull request](https://leonsh10.github.io/stilltrue/#pull-request).
+
+The browser may call this an upload. It gives the page access to the folder you choose. The scanner runs in your tab, with no upload or persistent storage. It indexes names and reads supported instructions, relevant package manifests, Node version files and StillTrue’s ignore settings. **Clear results** drops the report. Feedback opens a blank GitHub issue form without sending any scan data.
+
+The browser shows up to 200 checks per category. It accepts up to 50,000 files, 2 MiB per text file and 12 MiB of text in total. A folder picker can omit hidden files and empty directories. For larger projects, Git comparisons or browsers without folder selection, use the CLI below.
 
 ## Try the release candidate
 
@@ -131,7 +139,7 @@ For example, a single test command can pass the script check and still use the w
 
 ## Use it in a pull request
 
-Add this workflow to the repository you want to check. The action needs read access to the checkout. It doesn't install your dependencies or run your package scripts.
+Copy this workflow from the **GitHub Actions** section of the [scanner](https://leonsh10.github.io/stilltrue/#scan) or save the YAML below as a new workflow in your repository. The action needs read access to the checkout. It doesn't install your dependencies or run your package scripts.
 
 ```yaml
 name: Check agent instructions
@@ -174,6 +182,10 @@ I checked 8,760 documents in 80 pinned projects. The last 30 were originally an 
 I compared an earlier local build with the release candidate, using the same snapshots and no project-specific exclusions. [Reproduce both runs](benchmark/README.md#reproduce-the-comparison) with the archived checker. One failure was especially useful. Removing a script in a nested package left a script with the same name at the root. Comparing the manifests let me distinguish a confirmed deletion from an ambiguous command.
 
 The 240 controls repeat eight scenarios in 30 workspaces. They don't measure accuracy in the wild. The reviewed findings are a sample. Some templates, routes and references to other checkouts still need a person. [Benchmark details and reproducibility](benchmark/README.md)
+
+## Did I flag something I shouldn’t have?
+
+[Send a small example](https://github.com/leonsh10/stilltrue/issues/new?template=feedback.yml) with the line, a made-up file tree and the result you expected. Issues are public. Please leave out company names, credentials and private paths.
 
 ## Development
 

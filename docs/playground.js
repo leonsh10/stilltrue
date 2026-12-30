@@ -150,7 +150,7 @@ $('sample').onchange = $('reset').onclick = loadProject;
 examples.forEach(e => $('sample').add(new Option(e.name)));
 loadProject();
 
-const commands = 'git clone https://github.com/leonsh10/stilltrue.git\ncd stilltrue\nnode cli.js --all';
+const commands = 'git clone https://github.com/leonsh10/stilltrue.git ../stilltrue\nnode ../stilltrue/cli.js . --all';
 $('commands').textContent = commands;
 let timer;
 $('copy').onclick = async () => {

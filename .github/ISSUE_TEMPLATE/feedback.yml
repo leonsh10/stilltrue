@@ -1,0 +1,23 @@
+name: Report a wrong result
+description: Show a missed reference or a false alarm.
+body:
+  - type: markdown
+    attributes:
+      value: "This issue will be public. Use made-up names and data. Leave out secrets, private URLs, and personal information."
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example
+      description: Include a made-up folder layout and one line of instructions.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What did StillTrue report, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Browser or CLI version

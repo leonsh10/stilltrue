@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>StillTrue — Check your AI coding instructions</title>
-  <meta name="description" content="Catch stale paths, scripts and version pins in AI coding instructions. Edit a sample project and check it right in your browser.">
+  <meta name="description" content="Catch stale paths, scripts and version pins in AI coding instructions. Scan a local folder or try a sample. Files stay in your browser.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="checks.js"></script>
   <script defer src="compare.js"></script>
   <script defer src="examples.js"></script>
+  <script defer src="folder.js"></script>
   <script defer src="playground.js"></script>
+  <script defer src="scanner.js"></script>
 </head>
 <body>
   <nav aria-label="Main">
@@ -22,8 +25,35 @@
     <header>
       <h1>Are your AI instructions <em>still true?</em></h1>
       <p>Catch outdated paths, scripts and versions before your coding agent follows them.</p>
+      <div class="modes" role="group" aria-label="Choose what to check">
+        <a href="#example" id="demoTab" aria-current="page"><span data-icon="box"></span>Try an example</a>
+        <a href="#scan" id="scanTab"><span data-icon="folder"></span>Scan a folder</a>
+      </div>
     </header>
-    <section aria-label="Interactive demo">
+    <section id="folderPanel" hidden aria-labelledby="folderTitle">
+      <div class="pick">
+        <div class="pickIcon" data-icon="folder"></div>
+        <div>
+          <h2 id="folderTitle">Check your own repository</h2>
+          <p>Choose the project root. StillTrue checks the files here in this tab. It won’t upload, change or run anything in your folder.</p>
+        </div>
+        <input id="directory" type="file" webkitdirectory multiple hidden>
+        <button id="choose" class="solid">Choose folder</button>
+      </div>
+      <details class="privacy"><summary>What can the browser read?</summary>
+        <p>The folder prompt may say “Upload”. Your browser shares the selected files with this page locally. Choose only a project you trust. The scanner indexes file names and reads supported instructions, relevant package manifests, Node version files and .stilltrue.json. It skips dependency and build folders. Your browser may omit hidden files and empty folders. Use the CLI for a full checkout.</p>
+      </details>
+      <div class="scanLine">
+        <span role="status" id="scanState"></span>
+        <button id="forget" hidden>Clear results</button>
+      </div>
+      <div id="folderReport" hidden>
+        <div class="tabs" id="groups" role="group" aria-label="Show findings"></div>
+        <div id="issues"></div>
+      </div>
+      <p id="scanHelp" hidden>Folder selection isn’t available in this browser. Use the CLI instructions below or try the example.</p>
+    </section>
+    <section id="samplePanel" aria-label="Interactive demo">
       <div class="controls">
         <label><span data-icon="box"></span><select id="sample" aria-label="Example project"></select><span data-icon="down"></span></label>
         <button id="reset"><span data-icon="reset"></span> Reset<span class="wide"> example</span></button>
@@ -77,8 +107,35 @@
         </div>
       </div>
     </section>
+    <div class="nextSteps">
+      <a id="tryFolder" href="#scan">Check your own repository →</a>
+      <a href="https://github.com/leonsh10/stilltrue" target="_blank" rel="noopener noreferrer">☆ Star on GitHub</a>
+      <a href="https://github.com/leonsh10/stilltrue/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Report a wrong result ↗</a>
+    </div>
+    <details id="workflow">
+      <summary>Check pull requests with GitHub Actions</summary>
+      <p>Save this as <code>.github/workflows/stilltrue.yml</code> in your project. It flags new findings without blocking a merge over them.</p>
+      <button id="copyWorkflow" class="solid">Copy workflow</button>
+      <pre id="yaml" tabindex="0">name: Check agent instructions
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  instructions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leonsh10/stilltrue@f67117cab0fcdaab907923fc404011234911feae # v1.1.0-rc.1
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          directory: '.'
+          fail_on: 'none'</pre>
+    </details>
     <section class="local">
-      <div><h2>Run StillTrue locally</h2><p>Node.js 22+ · No dependencies or API key required</p></div>
+      <div><h2>Scan from your terminal</h2><p>Run from your project root with Git and Node.js 22+. This clones StillTrue alongside your project.</p></div>
       <button id="copy" title="Copy clone and scan commands"><span data-icon="terminal"></span> <span id="copyText">Copy commands</span><span data-icon="copy"></span></button>
       <pre id="commands" hidden></pre>
     </section>
