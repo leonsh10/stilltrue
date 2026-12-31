@@ -165,3 +165,22 @@ summary{cursor:pointer;font-weight:600}
   .tabs button{flex:1 0 42%;justify-content:center}
 }
 @media(max-width:370px){.modes svg{display:none}}
+
+/* Terminal commands stay readable even when clipboard access is unavailable. */
+.local a{color:var(--blue);font-weight:600}
+.local a:hover{text-decoration:underline}
+.cli-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.cli-row h3{font-size:14px;margin:0 0 4px}
+.cli-row code{font:14px/1.6 var(--mono);overflow-wrap:anywhere;user-select:all}
+.cli-row button{min-height:42px;justify-content:center;min-width:104px}
+@media(max-width:540px){
+  .npm-link svg{display:none}
+  .cli-row code{font-size:13px}
+}
+@media(max-width:380px){
+  nav{gap:11px;font-size:13px}
+  .github{padding:7px 9px}
+  .github svg{display:none}
+  .brand{font-size:18px;gap:4px}
+}
+.cli-row code span{white-space:nowrap}

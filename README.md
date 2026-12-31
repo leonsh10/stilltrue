@@ -6,6 +6,18 @@ I’d run Tracebench so many times that I forgot its results folder doesn’t ex
 
 StillTrue checks the paths, scripts and setup instructions in your docs against the files in your repo. It runs locally and never executes the commands it reads.
 
+## Try it in a minute
+
+With Node.js 22 or newer, run the [npm package](https://www.npmjs.com/package/@leonsh10/stilltrue) from any folder.
+
+```sh
+npx @leonsh10/stilltrue@latest --example
+```
+
+The sample has three mistakes on purpose. It points to a file that moved, recommends the wrong package manager and lists an old Node version. It doesn’t read your files.
+
+Use the full name `@leonsh10/stilltrue`. The unscoped package belongs to another project.
+
 ## Try it on your project
 
 [Choose a project folder](https://leonsh10.github.io/stilltrue/#scan) and start with **Errors**. Each result shows the document, line and evidence. If you’d rather see what happens before picking a folder, [fix a moved file in a sample pull request](https://leonsh10.github.io/stilltrue/#pull-request).
@@ -14,51 +26,23 @@ The browser may call this an upload. It gives the page access to the folder you 
 
 The browser shows up to 200 checks per category. It accepts up to 50,000 files, 2 MiB per text file and 12 MiB of text in total. A folder picker can omit hidden files and empty directories. For larger projects, Git comparisons or browsers without folder selection, use the CLI below.
 
-## Try the release candidate
-
-With Node.js 22 or newer and Git, run this from the repository you want to check. It compares your working tree with HEAD in advisory mode.
-
-```sh
-npx --yes --allow-git=root --package=github:leonsh10/stilltrue#v1.1.0-rc.1 stilltrue --base HEAD --fail-on none
-```
-
-The `--allow-git=root` flag lets npm 12 fetch this GitHub release for this command only. If your environment restricts Git dependencies, use the clone instructions below.
-
-To try a pull request without installing anything, open the [interactive demo](https://leonsh10.github.io/stilltrue/#pull-request) and switch between **Before** and **Pull request**. Fix the moved path and the two older warnings stay out of the way.
-
-## Try it in a minute
-
-You'll need Git and Node.js 22 or newer. No install step, account or model key.
-
-```sh
-git clone https://github.com/leonsh10/stilltrue.git
-cd stilltrue
-node cli.js --example
-```
-
-The built-in checkout example has three problems on purpose. Here's the output, shortened a little.
-
-```text
-[review] AGENTS.md:4   Different Node version      .nvmrc specifies Node 24
-[review] AGENTS.md:5   Different package manager   package.json → pnpm@10.8.0
-[error]  AGENTS.md:12  Missing path               Same name found at src/auth/auth.ts
-StillTrue · 1 document · 5 passed · 1 error · 2 for review · 0 informational · fail on high
-```
-
-[Open the playground](https://leonsh10.github.io/stilltrue/) or double-click [docs/index.html](docs/index.html) offline. Click **Repository** to see the sample files. Apply the three suggestions, then change the test command to run a script that doesn't exist. The checks run as you type. Changes stay in the tab and Reset restores the example.
+<a id="try-the-release-candidate"></a>
 
 ## Scan a real project
 
-Run these from the StillTrue folder. Replace the example path with your own project directory.
+Run this from your project root. You’ll see errors and anything worth a second look. With `--fail-on none`, a broken link won’t stop your build.
 
 ```sh
-node cli.js --all
-node cli.js "../my project"
-node cli.js "../my project" --json
-node cli.js "../my project" --strict
+npx @leonsh10/stilltrue@latest --fail-on none
 ```
 
-The first command checks StillTrue itself, including this README. The others can scan any local checkout. Use the clone above to make sure you're running this project. The unscoped npm package with the same name belongs to someone else.
+To check only what changed since the last commit, run this inside a Git checkout.
+
+```sh
+npx @leonsh10/stilltrue@latest --base HEAD --fail-on none
+```
+
+The current [release candidate](https://www.npmjs.com/package/@leonsh10/stilltrue/v/1.1.0-rc.1) is tagged `latest`. Keep `@latest` in the command if you’re running it from a clone of StillTrue itself so npm uses the published CLI.
 
 | Option | Behavior |
 | --- | --- |
@@ -97,8 +81,8 @@ The command line takes priority. Choose either the strict switch or the threshol
 I use this when a repository already has a long list of warnings. From the target checkout, run StillTrue with `--base HEAD` to compare local files with the last commit. Use `--base origin/main` to compare against a local copy of the main branch. The commit must be available locally. The scanner never switches branches.
 
 ```sh
-node cli.js --base HEAD
-node cli.js --base HEAD --json
+npx @leonsh10/stilltrue@latest --base HEAD
+npx @leonsh10/stilltrue@latest --base HEAD --json
 ```
 
 The scanner checks both trees, including instructions you didn't edit. Deleting a file can break an old link. Adding blank lines won't make an existing alert new. It matches on document path, rule and reference text, counts repetitions, and treats an increase in severity as new. A renamed document or changed command can therefore report again. Identical repeated references are matched by count, so their individual line attribution can be ambiguous.
@@ -189,7 +173,11 @@ The 240 controls repeat eight scenarios in 30 workspaces. They don't measure acc
 
 ## Development
 
+To work on StillTrue itself, clone the repository. There are no dependencies to install.
+
 ```sh
+git clone https://github.com/leonsh10/stilltrue.git
+cd stilltrue
 node --test
 node cli.js --strict
 ```

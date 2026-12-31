@@ -18,6 +18,7 @@
 <body>
   <nav aria-label="Main">
     <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">StillTrue</a>
+    <a class="npm-link" href="https://www.npmjs.com/package/@leonsh10/stilltrue">npm <span data-icon="arrow"></span></a>
     <a class="readme" href="https://github.com/leonsh10/stilltrue#readme">Docs <span data-icon="arrow"></span></a>
     <a class="github" href="https://github.com/leonsh10/stilltrue"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5A11.7 11.7 0 0 0 8.3 23.3c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.4 3.5 1.1.1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.2 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0C17.4 4.6 18.4 5 18.4 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .5Z"/></svg> GitHub</a>
   </nav>
@@ -134,10 +135,19 @@ jobs:
           directory: '.'
           fail_on: 'none'</pre>
     </details>
-    <section class="local">
-      <div><h2>Scan from your terminal</h2><p>Run from your project root with Git and Node.js 22+. This clones StillTrue alongside your project.</p></div>
-      <button id="copy" title="Copy clone and scan commands"><span data-icon="terminal"></span> <span id="copyText">Copy commands</span><span data-icon="copy"></span></button>
-      <pre id="commands" hidden></pre>
+    <section class="local" aria-labelledby="terminalTitle">
+      <div>
+        <h2 id="terminalTitle">Run StillTrue in your terminal</h2>
+        <p>Use Node.js 22 or newer. <a href="https://www.npmjs.com/package/@leonsh10/stilltrue">View on npm ↗</a></p>
+      </div>
+      <div class="cli-row">
+        <div><h3>Try the sample</h3><code id="sampleCommand">npx @leonsh10/stilltrue@latest <span>--example</span></code></div>
+        <button data-command="sampleCommand" aria-label="Copy sample command"><span data-icon="copy"></span><span aria-live="polite">Copy</span></button>
+      </div>
+      <div class="cli-row">
+        <div><h3>Scan your project from its root</h3><code id="commands">npx @leonsh10/stilltrue@latest <span>--fail-on none</span></code></div>
+        <button id="copy" data-command="commands" aria-label="Copy project scan command"><span data-icon="copy"></span><span id="copyText" aria-live="polite">Copy</span></button>
+      </div>
     </section>
   </main>
   <footer><span>Built by <a href="https://leonshala.dev/">Leon Shala</a></span><a href="https://github.com/leonsh10/stilltrue/blob/main/LICENSE">MIT License ↗</a></footer>

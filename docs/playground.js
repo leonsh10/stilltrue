@@ -150,18 +150,22 @@ $('sample').onchange = $('reset').onclick = loadProject;
 examples.forEach(e => $('sample').add(new Option(e.name)));
 loadProject();
 
-const commands = 'git clone https://github.com/leonsh10/stilltrue.git ../stilltrue\nnode ../stilltrue/cli.js . --all';
-$('commands').textContent = commands;
-let timer;
-$('copy').onclick = async () => {
-  $('commands').hidden = false;
-  try {
-    await navigator.clipboard.writeText(commands);
-    $('copyText').textContent = 'Copied!';
+document.querySelectorAll('[data-command]').forEach(button => {
+  const code = $(button.dataset.command);
+  const label = button.querySelector('[aria-live]');
+  let timer;
+  button.onclick = async () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { $('copyText').textContent = 'Copy commands'; },2200);
-  } catch { $('copyText').textContent = 'Select commands below'; }
-};
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = 'Copied!';
+    } catch {
+      window.getSelection().selectAllChildren(code);
+      label.textContent = 'Copy manually';
+    }
+    timer = setTimeout(() => { label.textContent = 'Copy'; }, 2500);
+  };
+});
 
 // A separate, repeatable PR example. The CLI and this view use the same
 // comparison, including duplicate counts and severity changes.
