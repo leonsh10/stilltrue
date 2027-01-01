@@ -1,7 +1,9 @@
 {
   "fixtures": {
     "fixtures/previous/checks.js": "38b964e5eb8effbf5d82302137a90ab07cdf39feba33eb4e6d84b76e729a9a34",
-    "fixtures/previous/compare.js": "fa1a255ddfeae6afa9215fba77b359046e1aa94006076c9e9712b8ea4c3b03e1"
+    "fixtures/previous/compare.js": "fa1a255ddfeae6afa9215fba77b359046e1aa94006076c9e9712b8ea4c3b03e1",
+    "fixtures/rc1/checks.js": "938937a5a6d46e2c11b33ae1e54d7b43d2a249c54ac19abdb4fcbbd20e8b5615",
+    "fixtures/rc1/compare.js": "9fea37a1023bcd2660c1d27b9dcc155ec74ae28a7a5f46045d2fdcecf0e58406"
   },
   "expected": {
     "first50": {

@@ -1,0 +1,702 @@
+[
+  {
+    "repo": "django/django",
+    "sha": "f4fa8276dde1587cdc79d5eb6c97ab3122f680b7",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "shadcn-ui/ui",
+    "sha": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "microsoft/TypeScript",
+    "sha": "89f33179f4362995cc4a9d523e49493f52127b31",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "f54cedca20f59de526c432f06d26e26ecd71b9ee",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "anthropics/claude-code",
+    "sha": "aeebc01fa39dfd1ecbac2b228f2fa033e91699a6",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "pallets/flask",
+    "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "excalidraw/excalidraw",
+    "sha": "65d0ecd9010eb5aaba3e504ca7c5bf851e36489e",
+    "branch": "master",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "mui/material-ui",
+    "sha": "be2fff4c6cfe902a3a95b77847f321eaf5b1f867",
+    "branch": "master",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "anthropics/skills",
+    "sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "fastapi/fastapi",
+    "sha": "f36b866a78e6593d2d29ea61cf679a543ea81cb7",
+    "branch": "master",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "sha": "23887b79a94234b2e7f0f37c477e07a75edb62f5",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "radix-ui/primitives",
+    "sha": "c86dc05ec93f24ef1a1475d551124abd7335365a",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "encode/starlette",
+    "sha": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+    "branch": "main",
+    "category": "Backend",
+    "split": "validation"
+  },
+  {
+    "repo": "n8n-io/n8n",
+    "sha": "d6c603ddc25d3bcb34419432f4e49626a1413dec",
+    "branch": "master",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "openai/skills",
+    "sha": "49f948faa9258a0c61caceaf225e179651397431",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "npm/cli",
+    "sha": "7acc37758c66bd6c7fb04d80e21b61c2e886a71a",
+    "branch": "latest",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "sha": "9c1cdf60622a27f69e591c21a511682977e32490",
+    "branch": "master",
+    "category": "UI",
+    "split": "validation"
+  },
+  {
+    "repo": "pydantic/pydantic",
+    "sha": "a14f56c6462fbecef83eb6ca07d2846f7a39553c",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "github/spec-kit",
+    "sha": "571736d35db0f0611f2faf90bc0703f2eb632670",
+    "branch": "main",
+    "category": "AI",
+    "split": "validation"
+  },
+  {
+    "repo": "makeplane/plane",
+    "sha": "588f4f8cd0bf4248677b4eadb5f24334dc488458",
+    "branch": "preview",
+    "category": "Apps",
+    "split": "validation"
+  },
+  {
+    "repo": "yarnpkg/berry",
+    "sha": "195744d1cae6ff97a12374f0d8c1694f6b7ef8a5",
+    "branch": "master",
+    "category": "Tools",
+    "split": "validation"
+  },
+  {
+    "repo": "vuejs/router",
+    "sha": "9916eaebe63d9e91342352c6d77fd796bfcebbfb",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "google/adk-js",
+    "sha": "cd168e514a09ba4fda24d9b70cfbf24d8b202da7",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "18a41b775341d5c0b641b2f3869cb89123d33a8c",
+    "branch": "master",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "nodejs/corepack",
+    "sha": "8dd7b42c562746e1b12ce73f771baab807b67375",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "vuejs/pinia",
+    "sha": "2c2bb54f2c353b8451c3da053366019b685313a7",
+    "branch": "v4",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "immich-app/immich",
+    "sha": "9fb8ce76f51f86d7d84e876dc7628e8fc3f00278",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "pandas-dev/pandas",
+    "sha": "3b3c30b82c6d673b8d57f6d741f6a51a0df70d5b",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "google/adk-python",
+    "sha": "22d9bd6995aa37098a691673ee372e928aae64a2",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "privatenumber/tsx",
+    "sha": "e50a0139942cf66cea734261ea8564a5b52364bb",
+    "branch": "master",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "AppFlowy-IO/AppFlowy",
+    "sha": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "microsoft/autogen",
+    "sha": "8390985108cb1e3881f5f7297765758d8ad2540c",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "angular/components",
+    "sha": "892814bb9136737f7cc98b09c252351c27d45f32",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "nrwl/nx",
+    "sha": "930e4e5bc0c4138bd95d61b042ff635ae72a9cbf",
+    "branch": "master",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "encode/httpx",
+    "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "branch": "master",
+    "category": "Backend",
+    "split": "validation"
+  },
+  {
+    "repo": "sveltejs/kit",
+    "sha": "7ce925a03b2f29ee1e1fe08921ab744074072515",
+    "branch": "main",
+    "category": "UI",
+    "split": "validation"
+  },
+  {
+    "repo": "mattermost/mattermost",
+    "sha": "6847329b15c5ab3e3ff9f829a679d6cdb3ea2820",
+    "branch": "master",
+    "category": "Apps",
+    "split": "validation"
+  },
+  {
+    "repo": "TypeStrong/ts-node",
+    "sha": "ddb05ef23be92a90c3ecac5a0220435c65ebbd2a",
+    "branch": "main",
+    "category": "Tools",
+    "split": "validation"
+  },
+  {
+    "repo": "pydantic/pydantic-ai",
+    "sha": "89b3fac60bb227f6222f7f096e770dbc0b277875",
+    "branch": "main",
+    "category": "AI",
+    "split": "validation"
+  },
+  {
+    "repo": "fastapi/sqlmodel",
+    "sha": "9e88161f0b914c059122fa9fc70055b33f1f321d",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "outline/outline",
+    "sha": "c92c6553a369bc9e813a1f399158d4f6bf1406ff",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "remix-run/remix",
+    "sha": "28ad6c994d52a862484341a0626d96fe1bef71fc",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "crewAIInc/crewAI",
+    "sha": "ca3e1592bab1b6a84bafdd4319a1b00a934aec1c",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "swc-project/swc",
+    "sha": "33a18d1ad7ab8245abdf610445a3dc0dbccbcafa",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "rails/rails",
+    "sha": "e89aef87bda76bf5af6e103f788c563a15327beb",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "huggingface/smolagents",
+    "sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "Appsmithorg/appsmith",
+    "sha": "06690fdb2ef53fb39cf331c1bb0eab91644954b1",
+    "branch": "release",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "TanStack/router",
+    "sha": "fba76830906cc0eaf9c4bd965736143513d4f7a1",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "web-infra-dev/rspack",
+    "sha": "6633df4687d454223e7d616f586e24129e990b9f",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "laravel/framework",
+    "sha": "9956ba446f30ec93eea79912ab27cc3e41206486",
+    "branch": "13.x",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "langchain-ai/langgraphjs",
+    "sha": "cd8ee6f7b61e984ca57d15a8b2e5dcc16ea27a92",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "nocodb/nocodb",
+    "sha": "67ed717116c96d8e6b118d7c9a22bc25244129fc",
+    "branch": "develop",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "TanStack/table",
+    "sha": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "rust-lang/rust-analyzer",
+    "sha": "fbe7817207cf3e3163db4a1255bd5fad30cf91bd",
+    "branch": "master",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "gin-gonic/gin",
+    "sha": "151065a00ee345545a7017968d1eedcf3c4cd8dc",
+    "branch": "master",
+    "category": "Backend",
+    "split": "validation"
+  },
+  {
+    "repo": "langchain-ai/langgraph",
+    "sha": "72319860b86fce92239489bb278d7f775cb6d9af",
+    "branch": "main",
+    "category": "AI",
+    "split": "validation"
+  },
+  {
+    "repo": "formbricks/formbricks",
+    "sha": "01319337397c1047e9dd538d4f9a5daac9b06dd8",
+    "branch": "main",
+    "category": "Apps",
+    "split": "validation"
+  },
+  {
+    "repo": "react-hook-form/react-hook-form",
+    "sha": "7c145fe2bcc5e8864514c755c5fccfe9f24eeb6a",
+    "branch": "master",
+    "category": "UI",
+    "split": "validation"
+  },
+  {
+    "repo": "astral-sh/uv",
+    "sha": "26bb5c78b06c26b55bf29f766eeb5ab703ad0f1d",
+    "branch": "main",
+    "category": "Tools",
+    "split": "validation"
+  },
+  {
+    "repo": "gofiber/fiber",
+    "sha": "cac0b9504cb2345b10bbfe0b4673bbdb6ec2e898",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "modelcontextprotocol/servers",
+    "sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "documenso/documenso",
+    "sha": "1af80278910157ec04783552cfeafd2ce017fbad",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "go-gorm/gorm",
+    "sha": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+    "branch": "master",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "astral-sh/ruff",
+    "sha": "82cae2554893d54067e4af98e1dfbcca16aacd0e",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "facebook/react-native",
+    "sha": "4fce4ad87e84aff8cba51fa77b7f6873f9059ec7",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "modelcontextprotocol/inspector",
+    "sha": "71cb25b2b4a6dfe168df27c4d85f480a8e5739f4",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "elysiajs/elysia",
+    "sha": "80f63b9ec0d32f5ba85b2ec15c840347073e2dcd",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "ionic-team/ionic-framework",
+    "sha": "8307885cd9d6e8c8062f4fc482adc449f3fadae5",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "twentyhq/twenty",
+    "sha": "c00879e2d805137c8d739ee54f63a2022d48af19",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "ollama/ollama",
+    "sha": "19bf329bb958487eaa84c3838f0a0c53b680fe97",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "pypa/pip",
+    "sha": "a7ab6dae11d126342e0ec2e4e51837636d70d719",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "graphql/graphql-js",
+    "sha": "c26e00088bdc4d048566da6d7015e985d0817ffc",
+    "branch": "17.x.x",
+    "category": "Backend",
+    "split": "validation"
+  },
+  {
+    "repo": "vuejs/vitepress",
+    "sha": "82705dd4c47e349ca05fab497283b5fa618f43b7",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "dubinc/dub",
+    "sha": "583cebf4b435774dbf3bcd74c8eecf489a479820",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "open-webui/open-webui",
+    "sha": "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4",
+    "branch": "main",
+    "category": "AI",
+    "split": "validation"
+  },
+  {
+    "repo": "getsentry/sentry-javascript",
+    "sha": "d46e9ad555e5c72956f29889b7ae12f2050bdf59",
+    "branch": "develop",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "apollographql/apollo-server",
+    "sha": "a1803e74b8039cfb0b470a112e48d326ddb73e93",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "facebook/docusaurus",
+    "sha": "bcf897286ce6c5a834f8735464f89c20532af552",
+    "branch": "main",
+    "category": "UI",
+    "split": "validation"
+  },
+  {
+    "repo": "hoppscotch/hoppscotch",
+    "sha": "807421e03691b6c0c1355a34b7dbde17a7a16200",
+    "branch": "main",
+    "category": "Apps",
+    "split": "validation"
+  },
+  {
+    "repo": "mem0ai/mem0",
+    "sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "cypress-io/cypress",
+    "sha": "3448a1dc3d5ddcdf009b7e6078c458cd9ea2befa",
+    "branch": "develop",
+    "category": "Tools",
+    "split": "validation"
+  },
+  {
+    "repo": "motiondivision/motion",
+    "sha": "50300ac431f071ce3cc063a16f4712bcbac0e99f",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "plausible/analytics",
+    "sha": "943acc2bc50240f556fffb1ae43a9810898b456e",
+    "branch": "master",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "BerriAI/litellm",
+    "sha": "22f9256f41aa37ab822a294e65435ea28cf92d06",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "strapi/strapi",
+    "sha": "34eb4370b8ca2eabd707bc86f076c7dd3397a937",
+    "branch": "develop",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "puppeteer/puppeteer",
+    "sha": "a1a6ec313929d124b2f1ca437e62217faa8b8225",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "recharts/recharts",
+    "sha": "91ce7f48fd71523df5fb6ce11ebe74260b774aa1",
+    "branch": "main",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "grafana/grafana",
+    "sha": "6c8f7c0aed3cbe45a488d3e908048ab1a76a35db",
+    "branch": "main",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "changesets/changesets",
+    "sha": "f39067c6548cc057ef1b5c3d4a8fecbc358c142d",
+    "branch": "main",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "payloadcms/payload",
+    "sha": "e2ef403795f40adaa150f53263b49c0adc86c5cf",
+    "branch": "main",
+    "category": "Backend",
+    "split": "development"
+  },
+  {
+    "repo": "floating-ui/floating-ui",
+    "sha": "c29be70c675ed4f3ebed85c60499bee3c9a28bd5",
+    "branch": "master",
+    "category": "UI",
+    "split": "development"
+  },
+  {
+    "repo": "openclaw/openclaw",
+    "sha": "4a71b208a467b80be6b26d36a9df11b78c331f96",
+    "branch": "main",
+    "category": "AI",
+    "split": "development"
+  },
+  {
+    "repo": "metabase/metabase",
+    "sha": "9ecb7d92d920e2829e3aa5290b79effe1f7408bf",
+    "branch": "master",
+    "category": "Apps",
+    "split": "development"
+  },
+  {
+    "repo": "conventional-changelog/commitlint",
+    "sha": "88b91edd6865141b7506dd73080d563b0fd84157",
+    "branch": "master",
+    "category": "Tools",
+    "split": "development"
+  },
+  {
+    "repo": "redis/ioredis",
+    "sha": "e78c40229f93568532b5112729603955fce07e02",
+    "branch": "main",
+    "category": "Backend",
+    "split": "validation"
+  },
+  {
+    "repo": "ant-design/ant-design",
+    "sha": "7a7cd3d5515449c83f2716e4386d6fa99ec08701",
+    "branch": "master",
+    "category": "UI",
+    "split": "validation"
+  },
+  {
+    "repo": "lerna/lerna",
+    "sha": "28d09c00e46d4a4f02f527e1ecaf241113c03886",
+    "branch": "main",
+    "category": "Tools",
+    "split": "validation"
+  },
+  {
+    "repo": "agno-agi/agno",
+    "sha": "f4c67f9754b6dc0fe6686e6aaa3a5b961a148ee0",
+    "branch": "main",
+    "category": "AI",
+    "split": "validation"
+  },
+  {
+    "repo": "PostHog/posthog",
+    "sha": "91bf421c3992a75773e7b2a5194978f76b57fa22",
+    "branch": "master",
+    "category": "Apps",
+    "split": "validation"
+  }
+]

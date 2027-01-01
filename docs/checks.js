@@ -110,6 +110,19 @@
     }
   }
 
+  // Offer a link from this document, never a repository-root path pasted into
+  // a nested README. A unique basename alone is weak evidence for a move.
+  function linkHint(dir, path, match) {
+    const name = path.replace(/^(?:\.{1,2}\/)+/, '');
+    if (!name || (!match.endsWith('/' + name) && match !== name)) return;
+    if (!name.includes('/') && dirname(match) && dirname(match) !== dir) return;
+    const from = dir.split('/').filter(Boolean);
+    const to = match.split('/');
+    let i = 0;
+    while (i < from.length && from[i] === to[i]) i++;
+    return '../'.repeat(from.length - i) + to.slice(i).map(encodeURIComponent).join('/');
+  }
+
   function managerAt(dir, files, packages) {
     for (const base of parents(dir)) {
       const declared = packages[base + 'package.json']?.packageManager;
@@ -150,6 +163,30 @@
     if (installsCheckout(args)) return { manager };
   }
 
+  // Only use an explicit directory column in a simple Markdown command table.
+  // A pipe in a code span or an escaped pipe makes the column positions ambiguous.
+  function tableCells(text) {
+    if (!text.includes('|') || text.includes('\\|')) return;
+    const cells = text.trim().replace(/^\||\|$/g, '').split('|').map(s => s.trim());
+    if (cells.some(cell => (cell.match(/\x60/g) || []).length % 2)) return;
+    return cells;
+  }
+
+  function commandTable(header, divider) {
+    const cells = tableCells(header);
+    if (!cells || cells.length !== divider.length || !divider.every(s => /^:?-{3,}:?$/.test(s))) return;
+    const from = cells.findIndex(s => /^(?:from|cwd|working directory)$/i.test(s));
+    const run = cells.findIndex(s => /^commands?$/i.test(s));
+    if (from >= 0 && run >= 0) return {from, run, size:cells.length};
+  }
+
+  function discouraged(prefix) {
+    return /\b(?:(?:do not|don['’]t|never)\s+(?:use|run|execute)|there is (?:deliberately )?no)\s*$/i
+      .test(prefix.replaceAll('**',''));
+  }
+
+  const output = /\b(?:creates?|generates?|writes?|save|output|emits?|write\/update|such as|e\.g\.,?)(?:\s+(?:to|into|as))?(?:\s+(?:an?|the))?(?:\s+new)?(?:\s+file)?\s*$/i;
+
   // Explain ambiguity instead of silently skipping a possible reference.
   function pathContext(path, link, file, raw, preceding, files) {
     const prose = raw.replace(/\*\*/g, '');
@@ -167,7 +204,8 @@
       return;
     }
     const prefix = preceding.replace(/\*\*/g,'');
-    if (/\b(?:for example|would be helpful|illustrative|hypothetical)\b|\bexamples?\s*:/i.test(prose) ||
+    if (/(?:^|\/)(?:path\/to\/|\.\.\.[\w-]+$)/i.test(path) ||
+        /\b(?:for example|would be helpful|illustrative|hypothetical)\b|\bexamples?\s*:/i.test(prose) ||
         /\b(?:would be|relative file link\s*\(|same convention as)\s*$/i.test(prefix) ||
         (/(?:^|\/)(?:foo|bar|baz)\.[\w-]+$/i.test(path) && /imports?|sample|placeholder/i.test(raw)) || /yyyy[-_]mm[-_]dd/i.test(path)) {
       return ['review','Possible example','This looks like an illustration. Check the intended project.'];
@@ -205,6 +243,14 @@
     const rootPackage = packages['package.json'];
     const rootManager = managerAt('', files, packages);
     const workspace = files.has('pnpm-workspace.yaml') || rootPackage?.workspaces;
+    // Some repositories coordinate their packages with "cd app && ..." in
+    // root scripts instead of declaring workspaces. Never execute the script.
+    const coordinated = new Set();
+    for (const command of Object.values(rootPackage?.scripts || {})) {
+      if (typeof command !== 'string') continue;
+      const cd = /^\s*cd\s+([\w./@-]+)\s*&&/.exec(command);
+      if (cd) coordinated.add(resolve('', cd[1] + '/package.json'));
+    }
     // A suffix can explain shorthand in prose. It cannot prove a path is correct.
     function suffixExists(path) {
       const key = path.replace(/\/$/, '');
@@ -225,6 +271,7 @@
       let rootBlock = false;
       let rootIntro = false;
       let namingExamples = false;
+      let table;
 
       const lines = body.split(/\r?\n/);
       for (const [index, raw] of lines.entries()) {
@@ -241,6 +288,7 @@
         };
         const delimiter = /^\s*(`{3,}|~{3,})(.*)$/.exec(raw);
         if (delimiter && (!fence || delimiter[1].startsWith(fence))) {
+          table = undefined;
           fence = fence ? '' : delimiter[1];
           rootBlock = !!fence && rootIntro;
           rootIntro = false;
@@ -268,9 +316,9 @@
         const fromRoot = fence ? rootBlock :
           /\b(?:from|at|in)\s+(?:the\s+)?(?:repo(?:sitory)?|project|workspace)\s+root\b/i.test(text);
         if (!fence && text.trim()) rootIntro = fromRoot && /:\s*$/.test(text);
-        const manifest = fromRoot ? 'package.json' : nearest;
-        const pkg = packages[manifest];
-        const manager = fromRoot ? rootManager : localManager;
+        const cells = !fence && tableCells(text);
+        if (!cells || cells.length !== table?.size) table = undefined;
+        if (cells && index && cells[0]?.includes('---')) table = commandTable(lines[index-1], cells);
 
         // Only explicit pins. A CI runtime or minimum version is not a requirement.
         const node = !fence && /\b(?:use|requires?|install)\s+node(?:\.js)?\s+v?(\d{1,3})\b(?!\.\w|[+-]|\s+or\b)/i.exec(text);
@@ -284,10 +332,27 @@
           }
         }
 
-        function inspectCommand(value) {
+        function inspectCommand(value, prefix = '') {
           const cmd = parseCommand(value);
           if (!cmd) return false;
+          if (discouraged(prefix.slice(-100))) return true;
           if (/\s(?:--(?:prefix|workspaces?|filter|dir|cwd)|-C|-w)(?:[=\s]|$)/.test(value)) return true;
+          let manifest = fromRoot ? 'package.json' : nearest;
+          let manager = fromRoot ? rootManager : localManager;
+          const inTable = table && prefix.split('|').length - 1 - Number(/^\s*\|/.test(text)) === table.run;
+          if (inTable) {
+            const location = cells[table.from].replace(/^\x60([^\x60]+)\x60$/, '$1');
+            const base = /^(?:repo(?:sitory)? root|project root|\.)$/i.test(location) ? '' :
+              /^[\w./@-]+$/.test(location) ? resolve('', location) : null;
+            manifest = base === null ? null : (base ? base + '/' : '') + 'package.json';
+            if (!manifest || !Object.hasOwn(packages, manifest)) {
+              report('working-directory','review',value,'Check the working directory',
+                'No scanned manifest for the directory in this table row.');
+              return true;
+            }
+            manager = managerAt(dirname(manifest), files, packages);
+          }
+          const pkg = packages[manifest];
           if (manager) {
             const ok = manager.name === cmd.manager;
             const fix = !ok && manager.name && !/^(?:\$\s+)?\w+\s+(ci|i)\b/.test(value)
@@ -299,14 +364,23 @@
           if (cmd.script && pkg) {
             const scripts = pkg.scripts || {};
             const ok = Object.hasOwn(scripts, cmd.script);
+            // Bun can run a source file directly. A declared script takes priority.
+            if (!ok && cmd.manager === 'bun' && /\.[cm]?[jt]sx?$/i.test(cmd.script)) {
+              const target = dirname(manifest) + cmd.script;
+              if (files.has(target)) {
+                report('path','pass',cmd.script,'Bun entry point exists',target);
+                return true;
+              }
+            }
             const workspaceRoot = files.has(dirname(manifest) + 'pnpm-workspace.yaml') || pkg.workspaces;
-            const rootScript = workspace && !fromRoot && manifest !== 'package.json' &&
+            const rootScript = !inTable && !fromRoot && manifest !== 'package.json' &&
+              (workspace || coordinated.has(manifest) || (!pkg.scripts && !cmd.shorthand)) &&
               Object.hasOwn(rootPackage?.scripts || {}, cmd.script);
             const scaffold = /\b(?:npm|pnpm|yarn|bun|npx)\b.*\b(?:init|create)\b.*&&/.test(raw);
             const implicit = ['start', 'restart', 'stop'].includes(cmd.script) || workspaceRoot || rootScript || scaffold;
             report('script', ok ? 'pass' : implicit ? 'review' : 'error', value,
               ok ? 'Script exists' : 'Script “' + cmd.script + '” not listed',
-              !ok && rootScript ? 'Listed in the workspace root, absent from ' + manifest + '. Check the working directory.'
+              !ok && rootScript ? 'Listed in the repository root, absent from ' + manifest + '. Check the working directory.'
                 : manifest + ' scripts → ' + (Object.keys(scripts).join(', ') || '(none)'),
               undefined, {manifest,script:cmd.script,...(!ok && rootScript && !imported ? {rootFallback:true} : {})});
           }
@@ -353,7 +427,6 @@
                 /\b(?:mime|content-type|media type)\b/i.test(raw)) return;
             if (shorthand && !path.includes('/') && namingExamples) return;
             // Do not mistake an example or a file a reader is about to create for a prerequisite.
-            const output = /\b(?:create|generate|write|save|output|emit|write\/update|such as|e\.g\.,?)(?:\s+(?:to|into|as))?(?:\s+(?:an?|the))?(?:\s+new)?(?:\s+file)?\s*$/i;
             if (output.test(preceding)) {
               report('path','info',value,'Possible example or output','This path may be created by the instructions.');
               return;
@@ -373,7 +446,8 @@
             report('path','review',value,'Unresolved shorthand','Check the intended directory or use an explicit relative path.');
             return;
           }
-          const hint = match && !dir ? match + value.slice(value.split(/[?#]/)[0].length) : undefined;
+          const target = match && (dir ? link && linkHint(dir,path,match) : match);
+          const hint = target ? target + value.slice(value.split(/[?#]/)[0].length) : undefined;
           report('path', 'error', value, 'Missing path', match ? 'Same name found at ' + match
             : 'No entry at ' + options[0], hint);
         }
@@ -387,11 +461,19 @@
           // A link label can abbreviate the actual destination.
           text = text.replace(/\[([^\[\]\n]*)\](?=\()/g, (_, label) => '[' + label.replaceAll('`', ' ') + ']');
           const references = /`([^`\n]+)`|\]\(([^)\s]+)(?:\s+["'][^)]*["'])?\)/g;
+          let outputEnd;
           for (const ref of text.matchAll(references)) {
             const [, code, link] = ref;
+            const before = text.slice(0,ref.index);
             if (link) inspectPath(link, true, text.slice(Math.max(0,ref.index-512),ref.index+2));
-            else if (!inspectCommand(code.trim())) {
-              const prefix = text.slice(Math.max(0,ref.index-80),ref.index);
+            else if (!inspectCommand(code.trim(),before)) {
+              const continued = outputEnd !== undefined && /^\s*,\s*(?:and\s+)?$/i.test(text.slice(outputEnd,ref.index));
+              const prefix = continued ? 'create ' : before.slice(-80);
+              // A list of examples may still describe tracked files. Only
+              // extend the output hint across a list of generated paths.
+              const example = /\b(?:such as|e\.g\.,?)\s*$/i.test(prefix);
+              outputEnd = output.test(prefix) && (!example || /\bgenerated\b/i.test(prefix))
+                ? ref.index + ref[0].length : undefined;
               const previous = lines[index-1]?.trim() || '';
               const wrapped = /\b(?:downloads?|no longer)$/i.test(previous) && ref.index<24;
               inspectPath(code,false,wrapped ? previous.slice(-40)+' '+prefix : prefix);

@@ -61,7 +61,7 @@ function run(dir) {
   verifyFixtures();
   const engines = [
     {...require('./fixtures/previous/checks.js'), ...require('./fixtures/previous/compare.js')},
-    {...require('../docs/checks.js'), ...require('../compare.js')}
+    {...require('./fixtures/rc1/checks.js'), ...require('./fixtures/rc1/compare.js')}
   ];
   const first = path.join(dir,'first-50'), next = path.join(dir,'next-30');
   for (const [script,cache] of [['capture.js',first],['collect-holdout.js',next]]) {

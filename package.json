@@ -1,13 +1,13 @@
 {
   "name": "@leonsh10/stilltrue",
-  "version": "1.1.0-rc.1",
+  "version": "1.1.0",
   "repository": "github:leonsh10/stilltrue",
   "homepage": "https://leonsh10.github.io/stilltrue/",
   "author": "Leon Shala",
   "keywords": ["agents", "documentation", "cli", "github-actions"],
   "files": ["cli.js", "config.js", "compare.js", "scan.js", "git-inventory.js",
     "docs/checks.js", "docs/compare.js", "docs/examples.js"],
-  "publishConfig": { "access": "public", "tag": "next" },
+  "publishConfig": { "access": "public", "tag": "latest" },
   "description": "Check coding agent instructions against the repository they describe.",
   "license": "MIT",
   "engines": {

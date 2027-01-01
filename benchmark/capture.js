@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const projects = require('./projects.json');
+const projects = process.argv[5] === 'field' ? require('./field.json') : require('./projects.json');
 const cache = path.resolve(process.argv[2] || path.join(require('node:os').tmpdir(), 'stilltrue-benchmark'));
 const {skip, guidance:doc} = require('../scan.js');
 fs.mkdirSync(cache, {recursive:true});

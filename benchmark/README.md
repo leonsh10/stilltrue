@@ -1,6 +1,25 @@
 # StillTrue field review
 
-I selected 50 public open-source projects across AI tooling, web frameworks, developer tools, backends and JavaScript libraries. This is a convenience sample. Big monorepos contribute many more checks than small packages.
+## Reproduce the 1.1.0 field run
+
+Run this at the root of the 1.1.0 checkout with Node 22 or newer and Git. Choose a dedicated cache outside the repository.
+
+```sh
+node benchmark/field.js ../stilltrue-field
+```
+
+The first run fetches the [100 pinned trees](field.json) and selected blobs from GitHub. It reads them as data and never runs code from those projects. Later runs can reuse the same cache offline. The script compares 1.1.0 with the archived release candidate. It checks each suggested nested link in memory, repeats eight controlled changes in every repository and fails if the totals differ from the recorded results.
+
+I picked 20 projects in each of five groups covering AI, user interfaces, developer tools, backends and applications. Every fourth project in each group went into validation before I changed the rules. The 100 projects are separate from the original 80. The sample is handpicked and a repeated instruction counts each time it appears.
+
+| Group | Documents | Blocking findings before → after | Review items before → after | Links verified | Controlled changes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development (75) | 4,278 | 377 → 322 | 5,440 → 5,432 | 30 | 600/600 |
+| Validation (25) | 2,056 | 183 → 183 | 3,467 → 3,447 | 3 | 200/200 |
+
+Six projects had no supported references. The same 55 projects had at least one blocking finding in both versions. Of the 55 individual findings that stopped blocking, nine passed, three were commands the docs warned against, 19 became informational and 24 went to review. One list of generated files accounted for 17 changes. The validation results gave me no evidence of a general drop in blocking findings.
+
+I also reran the original 80 snapshots against 1.1.0. All 49 previously verified missing references still blocked, and all 240 controls passed. The comparison below preserves the original release candidate results.
 
 ## Reproduce the comparison
 
@@ -12,7 +31,7 @@ node benchmark/reproduce.js ../stilltrue-cache
 
 The first run fetches pinned public Git trees and selected files. Allow time and disk space for 80 projects. Use a dedicated folder outside the checkout. Later runs reuse matching snapshots and can run offline with a populated cache. The script reads third-party files as data and never runs their code.
 
-I kept the [previous checker and comparison code](fixtures/previous/) because I hadn’t tagged that build. Both versions see the same inputs. The script verifies the archived files, reruns the eight controlled changes in each of the last 30 projects, and checks the results against the [recorded totals](comparison.json). It writes `comparison.json` in your cache. A mismatch exits with a nonzero status.
+The comparison uses the [previous checker](fixtures/previous/) and [release candidate](fixtures/rc1/) on the same inputs. Both are archived so later changes to the scanner leave the published comparison reproducible. The script verifies the archived files, reruns the eight controlled changes in each of the last 30 projects, and checks the results against the [recorded totals](comparison.json). It writes `comparison.json` in your cache. A mismatch exits with a nonzero status.
 
 Look for **759 → 569** blocking findings and **239 → 240** passing controls. The total number of alerts actually rose by seven. Most of the difference comes from deciding which findings deserve to stop a merge. The labels for the 303 reviewed entries are fixed. Running this again checks the same judgments.
 

@@ -42,7 +42,7 @@ To check only what changed since the last commit, run this inside a Git checkout
 npx @leonsh10/stilltrue@latest --base HEAD --fail-on none
 ```
 
-The current [release candidate](https://www.npmjs.com/package/@leonsh10/stilltrue/v/1.1.0-rc.1) is tagged `latest`. Keep `@latest` in the command if you’re running it from a clone of StillTrue itself so npm uses the published CLI.
+Keep `@latest` in the command if you’re running it from a clone of StillTrue itself so npm uses the published CLI.
 
 | Option | Behavior |
 | --- | --- |
@@ -114,6 +114,11 @@ For example, a single test command can pass the script check and still use the w
 
 - Links resolve from the document. Plain paths in backticks can also resolve from the nearest package or project root. For a Markdown link, only its destination is checked. Paths are case-sensitive. Use forward slashes.
 - A bare `Node.js` in backticks refers to the runtime. Use an explicit relative path or a Markdown link to refer to a file with that name.
+- In a nested README, StillTrue can suggest a relative link when the file name is unique and the directory matches. Confirm the destination before changing the link.
+- Simple Markdown tables can pair a Command column with From, CWD or Working directory. Use a path from the repository root. If the scanner hasn’t read that package’s manifest, it asks you to check the directory.
+- A command immediately following “do not run” or “never use” is skipped. In a list of generated files, missing outputs are informational. A separate prerequisite on the same line is still checked.
+- Bun can run a file directly. For a command like `bun run cli.js --help`, StillTrue checks the script first, then looks for the file beside the package manifest.
+- If a nested package has no scripts section or the root runs commands in that package with `cd`, a command defined only at the root may need review. A Git comparison still flags a local script that disappeared.
 - Installing a named dependency may be an example for consumers. StillTrue checks checkout installs without package names. It recognizes explicit repository-root directions on a command line or immediately before a shell block. Commands with working-directory or workspace flags are skipped.
 - File naming examples, common output paths and filename suffixes in prose may be skipped. Use a direct Markdown link for paths readers should be able to open in the checkout.
 - StillTrue recognizes common pnpm shortcuts for dev, build, lint, preview, watch, typecheck, type-check, format, check and test, including colon suffixes like lint:ci. For other script names, write the full run command. This keeps built-in commands and arbitrary executables out of the script check.
@@ -149,23 +154,22 @@ This example starts in advisory mode. Remove the fail_on input to use your proje
 
 The example pins the action to the release candidate’s commit. Set `strict` to `true` without fail_on to block review items too. See the [workflow that checks this repository](.github/workflows/test.yml).
 
-## What I learned from 80 repositories
+## What I learned from 180 repositories
 
-A broken link and a missing example file can look identical to a scanner. I kept running into that when I tried StillTrue on framework tutorials and AI skill templates.
+“There is no `npm run ci`.” I saw that line in a guide and immediately knew why StillTrue had flagged it. The command really was missing, which was exactly what the author was trying to tell the reader.
 
-I checked 8,760 documents in 80 pinned projects. The last 30 were originally an independent test. I used that review to improve the rules, so these latest numbers measure regressions on known cases.
+I found that while checking 6,334 documents in 100 more repositories. I set 25 projects aside before changing the rules. Here’s how the same files scored with the release candidate and 1.1.0.
 
-| Fixed review set | Before this revision | Release candidate |
+| Blocking findings | Release candidate | 1.1.0 |
 | --- | ---: | ---: |
-| All blocking findings | 759 | 569 |
-| Previously verified missing references that still block | 49/49 | 49/49 |
-| Context or example cases that blocked, first 50 projects | 3 | 3 |
-| Context cases that blocked, next 30 projects | 45 | 2 |
-| Controlled changes with the expected outcome | 239/240 | 240/240 |
+| 75 projects I used to improve the rules | 377 | 322 |
+| 25 projects I held back | 183 | 183 |
 
-I compared an earlier local build with the release candidate, using the same snapshots and no project-specific exclusions. [Reproduce both runs](benchmark/README.md#reproduce-the-comparison) with the archived checker. One failure was especially useful. Removing a script in a nested package left a script with the same name at the root. Comparing the manifests let me distinguish a confirmed deletion from an ambiguous command.
+Eight projects accounted for the entire drop of 55 findings. A single list of generated files accounted for 17 of them. I wouldn’t treat that as an accuracy score.
 
-The 240 controls repeat eight scenarios in 30 workspaces. They don't measure accuracy in the wild. The reviewed findings are a sample. Some templates, routes and references to other checkouts still need a person. [Benchmark details and reproducibility](benchmark/README.md)
+The change I find most useful is smaller. When a README sits several folders deep, StillTrue can now suggest the relative path to a file it found elsewhere. All 33 suggestions in this run resolved to an existing destination. You still need to check that it’s the file you meant.
+
+I also went back to the original 80 projects. All 49 missing references I’d verified by hand still triggered errors. Across both runs, the checker passed 1,040 controlled changes covering eight scenarios. [See the snapshots and reproduce the results](benchmark/README.md).
 
 ## Did I flag something I shouldn’t have?
 
