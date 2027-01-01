@@ -143,7 +143,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: leonsh10/stilltrue@f67117cab0fcdaab907923fc404011234911feae # v1.1.0-rc.1
+      - uses: leonsh10/stilltrue@a72d35da7ef601d74bfb443d200d88e417b331a7 # 1.1.0 checker
         with:
           base: ${{ github.event.pull_request.base.sha }}
           directory: '.'
@@ -152,7 +152,7 @@ jobs:
 
 This example starts in advisory mode. Remove the fail_on input to use your project policy. On a pull request the example uses the base commit and the checked out merge result. For a full scan, omit the base input. On a shallow clone, an unavailable base exits with code 2 so a comparison cannot silently pass. Use recent Git with a full checkout and local history.
 
-The example pins the action to the release candidate’s commit. Set `strict` to `true` without fail_on to block review items too. See the [workflow that checks this repository](.github/workflows/test.yml).
+This example pins the action to the commit with the 1.1.0 checker. Set `strict` to `true` without fail_on to block review items too. See the [workflow that checks this repository](.github/workflows/test.yml).
 
 ## What I learned from 180 repositories
 
